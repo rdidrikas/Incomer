@@ -21,12 +21,14 @@ public class WebSecurityConfig {
         http.authorizeHttpRequests((requests) -> requests
                 .anyRequest().permitAll() // allow all requests for now
             )
+            .csrf(csrf -> csrf.disable());
+            /*
             .formLogin((form) -> form
                 .loginPage("/login")
                 .permitAll()
             )
             .logout((logout) -> logout.permitAll());
-    
+            */
         return http.build();
     }
 

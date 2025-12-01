@@ -3,11 +3,12 @@ package com.incomer.budget.models;
 public class User {
     private long id;
     private String username;
-    private String password;
+    // This field should only store a securely hashed password, never plain text.
+    private String passwordHash;
 
-    public User(String username, String password) {
+    public User(String username, String passwordHash) {
         this.username = username;
-        this.password = password;
+        this.passwordHash = passwordHash;
     }
 
     public long getId() {

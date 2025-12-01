@@ -288,7 +288,7 @@ const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
 };
 
 
-// --- Main Homelication Component ---
+// --- Main Home Application Component ---
 
 const Home = () => {
   // State

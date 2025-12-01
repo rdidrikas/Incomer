@@ -1,6 +1,6 @@
 package com.incomer.budget.controllers;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,31 +9,39 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.incomer.budget.models.User;
-import com.incomer.budget.repositories.user.UserRepository;
+import com.incomer.budget.services.user.UserService;
 import java.util.Optional;
 
 @Controller
 @RequestMapping(path = "/user")
 public class UserController {
     
-    @Autowired
-    private UserRepository userRepository;
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
 
     @PostMapping("/createUser")
     public @ResponseBody String createUser(@RequestParam String name, @RequestParam String password, @RequestParam String email) {
-        User user = new User(name, email, password);
-
-        userRepository.save(user);
+        userService.registerUser(name, password,  email);
         return "User created: " + name + " with email: " + email;
     }
 
     @GetMapping("/getUsers")
     public @ResponseBody Iterable<User> getUsers() {
-        return userRepository.findAll();
+        return userService.getAllUsers();
     }
 
     @GetMapping("/getUserById")
-    public @ResponseBody Optional<User> getUserById(@RequestParam Long id) {
-        return id.equals(null) ? Optional.empty() : userRepository.findById(id);
+    public ResponseEntity<User> getUserById(@RequestParam Long id) {
+        Optional<User> userOptional = userService.findUserById(id);
+        if (userOptional.isPresent()) {
+            // Status 200 OK with the User object in the body
+            return ResponseEntity.ok(userOptional.get());
+        } else {
+            // Status 404 NOT FOUND with no body
+            return ResponseEntity.notFound().build();
+        }
     }
 }

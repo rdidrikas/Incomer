@@ -27,6 +27,9 @@ public class UserServiceImpl implements UserService {
     }
 
     public Optional<User> findUserById(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
         return userRepository.findById(id);
     }
 

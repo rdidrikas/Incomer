@@ -14,7 +14,7 @@ public class User {
     // This field should only store a securely hashed password, never plain text.
     private String passwordHash;
 
-    public User(String username, String email, String passwordHash) {
+    public User(String username, String passwordHash, String email) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;

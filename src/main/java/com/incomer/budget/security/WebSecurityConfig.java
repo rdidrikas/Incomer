@@ -38,12 +38,11 @@ public class WebSecurityConfig {
 	}
 
 	@Bean
-	public UserDetailsService userDetailsService() {
-		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+	public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
 		UserDetails user =
 			 User.builder()
 				.username("user")
-				.password(encoder.encode("password"))
+				.password(passwordEncoder.encode("password"))
 				.roles("USER")
 				.build();
 

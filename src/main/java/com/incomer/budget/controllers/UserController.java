@@ -13,7 +13,7 @@ import com.incomer.budget.services.user.UserService;
 import java.util.Optional;
 
 @Controller
-@RequestMapping(path = "/user")
+@RequestMapping(path = "api/user")
 public class UserController {
     
     private final UserService userService;
@@ -44,4 +44,15 @@ public class UserController {
             return ResponseEntity.notFound().build();
         }
     }
+    
+    @GetMapping("/getUserByEmail")
+    public ResponseEntity<User> getUserByEmail(@RequestParam String email) {
+        Optional<User> userOptional = userService.findUserByEmail(email);
+        if (userOptional.isPresent()) {
+            return ResponseEntity.ok(userOptional.get());
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
 }

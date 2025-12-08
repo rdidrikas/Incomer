@@ -22,7 +22,7 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
-    public Optional<User>  findUserByEmail(String email) {
+    public Optional<User> findUserByEmail(String email) {
         return userRepository.findByEmail(email);
     }
 

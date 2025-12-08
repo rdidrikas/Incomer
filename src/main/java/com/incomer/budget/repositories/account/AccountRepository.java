@@ -1,5 +1,8 @@
 package com.incomer.budget.repositories.account;
 
-public interface AccountRepository {
+import org.springframework.data.repository.CrudRepository;
+import com.incomer.budget.models.AccountModel;
+
+public interface AccountRepository extends CrudRepository<AccountModel, Long> {
     
 }

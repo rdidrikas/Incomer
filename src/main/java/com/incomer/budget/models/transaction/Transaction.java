@@ -2,6 +2,10 @@ package com.incomer.budget.models.transaction;
 
 import java.time.LocalDate;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
+
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 
@@ -11,9 +15,17 @@ public abstract class Transaction<T> {
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "Account ID is required.")
     protected Long accountId;
+
+    @Min(value = 0, message = "Amount must be non-negative.")
     protected double amount;
+
+    @NotNull(message = "Transaction date is required.")
+    @PastOrPresent(message = "Transaction date cannot be in the future.")
     protected LocalDate date;
+
+    @NotNull(message = "Category is required.")
     protected T category;
 
     public Transaction(Long accountId, double amount, LocalDate date, T category) {

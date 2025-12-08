@@ -14,6 +14,7 @@ public class AccountModel {
     private Long userId;
     private String accountName;
     private double balance;
+
     public AccountModel(Long userId,String accountName, double balance) {
         this.userId = userId;
         this.accountName = accountName;

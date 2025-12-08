@@ -1,4 +1,4 @@
-package com.incomer.budget.models.transactions;
+package com.incomer.budget.models.transaction;
 
 import java.time.LocalDate;
 import com.incomer.budget.enums.IncomeCategories;

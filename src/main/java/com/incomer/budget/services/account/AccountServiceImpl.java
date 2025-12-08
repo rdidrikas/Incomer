@@ -14,6 +14,22 @@ public class AccountServiceImpl implements AccountService {
         this.accountRepository = accountRepository;
     }
 
+    public double getAccountBalance(Long accountId) {
+        if (accountId == null) {
+            throw new IllegalArgumentException("Account ID cannot be null.");
+        }
+        AccountModel account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found with ID: " + accountId));
+        return account.getBalance();
+    }
+
+    public void deleteAccount(Long accountId) {
+        if (accountId == null) {
+            throw new IllegalArgumentException("Account ID cannot be null.");
+        }
+        accountRepository.deleteById(accountId);
+    }
+
     public void saveAccount(AccountModel account) {
         if (account == null) {
             throw new IllegalArgumentException("Account cannot be null.");

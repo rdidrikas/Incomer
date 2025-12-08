@@ -3,6 +3,8 @@ package com.incomer.budget.models;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 public class User {
@@ -10,8 +12,15 @@ public class User {
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
 
-    private String username, email;
+    @NotNull(message = "Username is required.")
+    private String username;
+
+    @Email(message = "Email should be valid.")
+    @NotNull(message = "Email is required.")
+    private String email;
+
     // This field should only store a securely hashed password, never plain text.
+    @NotNull(message = "Password is required.")
     private String passwordHash;
 
     public User(String username, String passwordHash, String email) {

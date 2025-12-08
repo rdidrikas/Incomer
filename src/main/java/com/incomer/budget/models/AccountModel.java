@@ -3,6 +3,7 @@ package com.incomer.budget.models;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 public class AccountModel {
@@ -11,8 +12,13 @@ public class AccountModel {
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "User ID is required.")
     private Long userId;
+
+    @NotNull(message = "Account name is required.")
     private String accountName;
+    
+    @NotNull(message = "Balance is required.")
     private double balance;
 
     public AccountModel(Long userId,String accountName, double balance) {

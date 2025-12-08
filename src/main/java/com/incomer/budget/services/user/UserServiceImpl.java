@@ -1,9 +1,9 @@
 package com.incomer.budget.services.user;
 
 import java.util.Optional;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
-
 import com.incomer.budget.models.User;
 import com.incomer.budget.repositories.user.UserRepository;
 
@@ -33,7 +33,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(id);
     }
 
-    public Iterable<User> getAllUsers() {
+    public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 }

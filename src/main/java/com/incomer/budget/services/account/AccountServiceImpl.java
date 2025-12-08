@@ -25,12 +25,38 @@ public class AccountServiceImpl implements AccountService {
     }
 
     public void updateAccountIncome(Transaction<IncomeCategories> transaction) {
+        if(transaction == null) {
+            throw new IllegalArgumentException("Transaction cannot be null.");
+        }
         double amount = transaction.getAmount();
         Long accountId = transaction.getAccountId();
 
+        if(accountId == null) {
+            throw new IllegalArgumentException("Account ID in transaction cannot be null.");
+        }
+
+        AccountModel account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found with ID: " + accountId));
+
+        account.setBalance(account.getBalance() + amount);
+        accountRepository.save(account);
     }
 
     public void updateAccountExpense(Transaction<ExpenseCategories> transaction) {
+        if(transaction == null) {
+            throw new IllegalArgumentException("Transaction cannot be null.");
+        }
+        double amount = transaction.getAmount();
+        Long accountId = transaction.getAccountId();
+        
+        if(accountId == null) {
+            throw new IllegalArgumentException("Account ID in transaction cannot be null.");
+        }
 
+        AccountModel account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found with ID: " + accountId));
+
+        account.setBalance(account.getBalance() - amount);
+        accountRepository.save(account);
     }
 }

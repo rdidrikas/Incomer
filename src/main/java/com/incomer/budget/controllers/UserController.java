@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.incomer.budget.models.User;
 import com.incomer.budget.services.user.UserService;
 import java.util.Optional;
+import java.util.List;
 
 @Controller
 @RequestMapping(path = "api/user")
@@ -29,7 +30,7 @@ public class UserController {
     }
 
     @GetMapping("/getUsers")
-    public @ResponseBody Iterable<User> getUsers() {
+    public @ResponseBody List<User> getUsers() {
         return userService.getAllUsers();
     }
 

@@ -19,6 +19,7 @@ public class TransactionServiceImpl implements TransactionService {
         this.expenseRepository = expenseRepository;
     }
 
+    @Override
     public void changeIncomeCategory(Long transactionId, IncomeCategories newCategory) {
        
         if(transactionId == null) throw new IllegalArgumentException("Transaction ID is null");
@@ -30,6 +31,7 @@ public class TransactionServiceImpl implements TransactionService {
         incomeRepository.save(income);
     }
 
+    @Override
     public void changeExpenseCategory(Long transactionId, ExpenseCategories newCategory) {
 
         if(transactionId == null) throw new IllegalArgumentException("Transaction ID is null");

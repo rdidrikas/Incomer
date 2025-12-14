@@ -19,6 +19,7 @@ public class AccountServiceImpl implements AccountService {
         this.accountRepository = accountRepository;
     }
 
+    @Override
     public double getAccountBalance(Long accountId) {
         if (accountId == null) {
             throw new IllegalArgumentException("Account ID cannot be null.");
@@ -35,7 +36,7 @@ public class AccountServiceImpl implements AccountService {
         }
         accountRepository.deleteById(accountId);
     }
-    
+
     @Override
     public void saveAccount(AccountModel account) {
         if (account == null) {
@@ -47,6 +48,7 @@ public class AccountServiceImpl implements AccountService {
         accountRepository.save(account);
     }
 
+    @Override
     @Transactional
     public void updateAccountIncome(Transaction<IncomeCategories> transaction) {
         if(transaction == null) {
@@ -66,6 +68,7 @@ public class AccountServiceImpl implements AccountService {
         accountRepository.save(account);
     }
 
+    @Override
     @Transactional
     public void updateAccountExpense(Transaction<ExpenseCategories> transaction) {
         if(transaction == null) {

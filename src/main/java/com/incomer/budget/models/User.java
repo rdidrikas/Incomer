@@ -29,6 +29,8 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    protected User() {}
+
     public Long getId() {
         return id;
     }

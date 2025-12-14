@@ -27,6 +27,8 @@ public class AccountModel {
         this.balance = balance;
     }
 
+    protected AccountModel() {}
+
     public Long getId() {
         return id;
     }

@@ -11,4 +11,6 @@ public class IncomeModel extends Transaction<IncomeCategories> {
     public IncomeModel(Long accountId, double amount, LocalDate date, IncomeCategories category) {
         super(accountId, amount, date, category);
     }
+
+    protected IncomeModel() {}
 }

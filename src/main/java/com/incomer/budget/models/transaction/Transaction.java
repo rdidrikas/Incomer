@@ -8,6 +8,7 @@ import jakarta.validation.constraints.PastOrPresent;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
 
 /**
  * Abstract base class representing a financial transaction.
@@ -18,7 +19,7 @@ import jakarta.persistence.Id;
  * that specify the type of category and may add additional fields or behavior.
  * </p>
  *
- * @param <T> the type of the category associated with the transaction. Subclasses
+ * param <T> the type of the category associated with the transaction. Subclasses
  *            should specify a concrete type for T, such as an enum or class representing
  *            transaction categories.
  *
@@ -29,6 +30,8 @@ import jakarta.persistence.Id;
  *   <li>Optionally, add further validation or business logic as needed.</li>
  * </ul>
  */
+
+@MappedSuperclass
 public abstract class Transaction<T> {
 
     @Id
@@ -54,6 +57,8 @@ public abstract class Transaction<T> {
         this.date = date;
         this.category = category;
     }
+
+    protected Transaction(){}
 
     public double getAmount() {
         return amount;

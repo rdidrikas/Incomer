@@ -11,4 +11,6 @@ public class ExpenseModel extends Transaction<ExpenseCategories> {
     public ExpenseModel(Long accountId, double amount, LocalDate date, ExpenseCategories category) {
         super(accountId, amount, date, category);
     }
+
+    protected ExpenseModel(){}
 }

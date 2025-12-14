@@ -4,8 +4,12 @@ import com.incomer.budget.models.AccountModel;
 import com.incomer.budget.repositories.account.AccountRepository;
 import com.incomer.budget.models.transaction.Transaction;
 import com.incomer.budget.enums.IncomeCategories;
+
+import org.springframework.stereotype.Service;
+
 import com.incomer.budget.enums.ExpenseCategories;
 
+@Service
 public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository accountRepository;

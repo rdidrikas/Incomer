@@ -6,6 +6,7 @@ import com.incomer.budget.models.transaction.Transaction;
 import com.incomer.budget.enums.IncomeCategories;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.incomer.budget.enums.ExpenseCategories;
 
@@ -44,6 +45,7 @@ public class AccountServiceImpl implements AccountService {
         accountRepository.save(account);
     }
 
+    @Transactional
     public void updateAccountIncome(Transaction<IncomeCategories> transaction) {
         if(transaction == null) {
             throw new IllegalArgumentException("Transaction cannot be null.");
@@ -62,6 +64,7 @@ public class AccountServiceImpl implements AccountService {
         accountRepository.save(account);
     }
 
+    @Transactional
     public void updateAccountExpense(Transaction<ExpenseCategories> transaction) {
         if(transaction == null) {
             throw new IllegalArgumentException("Transaction cannot be null.");

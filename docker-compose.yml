@@ -20,6 +20,9 @@ services:
     build: .
     ports:
       - "8080:8080"
+    volumes:
+      - .:/app              # Link your backend source code
+      - ~/.m2:/root/.m2     # Optional: Cache Maven dependencies so they don't re-download
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
@@ -34,6 +37,11 @@ services:
     build: ./frontend
     ports:
       - "3000:3000"
+    volumes:
+      - ./frontend:/app             # Link your frontend source code
+      - /app/node_modules           # Anonymous volume: Keep container's node_modules separate
+    environment:
+      - CHOKIDAR_USEPOLLING=true    # Helps Vite detect changes on some systems
     depends_on:
       backend:
         condition: service_started

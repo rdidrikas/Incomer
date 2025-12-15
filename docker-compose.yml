@@ -20,9 +20,9 @@ services:
     build: .
     ports:
       - "8080:8080"
-    volumes:
-      - .:/app              # Link your backend source code
-      - ~/.m2:/root/.m2     # Optional: Cache Maven dependencies so they don't re-download
+    #volumes:
+    #  - ./src:/app/src
+    #  - ./pom.xml:/app/pom.xml
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}

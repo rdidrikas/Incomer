@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight } from 'lucide-react';
+import axios from 'axios';
 
 const InputField = ({ icon: Icon, ...props }) => (
   <div className="relative mb-4">
@@ -47,13 +48,16 @@ const AuthPage = () => {
       password: formData.password
     };
     try {
-      const response = await Axis3DIcon.post(endpoint, payload);
-      
+      const response = await axios.post(endpoint, payload);
+      console.log("Server Response:", response.data);
+      alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
+      // maybe store a flag that the user is logged in
+      navigate(`/`);
     } catch (error) {
-      cosole.error("Failed to login/register user")
+      const serverMessage = error.response?.data || "Server is unreachable";
+      console.error("Auth Error:", serverMessage);
+      alert(serverMessage);
     }
-    alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
-    navigate(`/`);
   };
 
   return (
@@ -85,7 +89,7 @@ const AuthPage = () => {
                 type="text"
                 name="name"
                 placeholder="Full Name"
-                value={formData.username}
+                value={formData.name}
                 onChange={handleChange}
                 required
              />
@@ -142,7 +146,7 @@ const AuthPage = () => {
           <button
             onClick={() => {
                 setIsLoginView(!isLoginView);
-                setFormData({ username: '', email: '', password: '' }); // Reset form on toggle
+                setFormData({ name: '', email: '', password: '' }); // Reset form on toggle
             }}
             className="text-blue-600 font-semibold hover:underline focus:outline-none"
           >

@@ -18,21 +18,19 @@ public class WebSecurityConfig {
     
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests((requests) -> requests
-                .anyRequest().permitAll() // allow all requests for now
-            )
-            .csrf(csrf -> csrf.disable());
-            /*
-            .formLogin((form) -> form
-                .loginPage("/login")
-                .permitAll()
-            )
-            .logout((logout) -> logout.permitAll());
-            */
+        http.cors(cors -> cors.configure(http)) 
+            
+            // 2. Keep CSRF disabled for your API
+            .csrf(csrf -> csrf.disable()) 
+            
+            .authorizeHttpRequests((requests) -> requests
+                .anyRequest().permitAll() 
+            );
+            
         return http.build();
     }
 
-    	@Bean
+    @Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
 	}

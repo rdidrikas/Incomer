@@ -1,19 +1,19 @@
 package com.incomer.budget.controllers;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.incomer.budget.models.User;
 import com.incomer.budget.services.user.UserService;
 import java.util.Optional;
 import java.util.List;
 
-@Controller
+@RestController
 @RequestMapping(path = "api/user")
 public class UserController {
     

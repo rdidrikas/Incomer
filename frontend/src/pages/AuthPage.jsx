@@ -35,10 +35,6 @@ const AuthPage = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const redirectToHome = (e) => {
-    navigate(`/`);
-  }
-
   // Handle form submission (placeholder for now)
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -46,6 +42,7 @@ const AuthPage = () => {
     console.log(`Submitting to ${endpoint} with data:`, formData);
     // Here you would use Axios to send formData to your Spring Boot backend
     alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
+    navigate(`/`);
   };
 
   return (
@@ -122,7 +119,6 @@ const AuthPage = () => {
           <button
             type="submit"
             className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-all duration-200 transform hover:scale-[1.01] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            onClick={redirectToHome}
           >
             {isLoginView ? 'Sign In' : 'Create Account'}
             <ArrowRight size={18} />

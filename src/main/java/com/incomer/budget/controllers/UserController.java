@@ -45,15 +45,14 @@ public class UserController {
         }
     }
 
-    @GetMapping("/login")
-    public ResponseEntity<?> loginUser(@RequestParam UserLoginDto loginDto) {
+    @PostMapping("/login")
+    public ResponseEntity<?> loginUser(@Valid @RequestBody UserLoginDto loginDto) {
         try {
             Boolean success = userService.loginUser(loginDto);
-            return success ? ResponseEntity.status(HttpStatus.ACCEPTED).body("User login successuful!") : ResponseEntity.status(HttpStatus.FORBIDDEN).body("User login unsuccessful!");   
+            return success ? ResponseEntity.status(HttpStatus.OK).body("User login successuful!") : ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User login unsuccessful!");   
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Login failed: " + e.getMessage());
         }
-
     }
 
     @GetMapping("/getUsers")

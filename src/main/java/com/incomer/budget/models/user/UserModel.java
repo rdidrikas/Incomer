@@ -1,4 +1,4 @@
-package com.incomer.budget.models;
+package com.incomer.budget.models.user;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
-public class User {
+public class UserModel {
     @Id
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
@@ -23,13 +23,13 @@ public class User {
     @NotNull(message = "Password is required.")
     private String passwordHash;
 
-    public User(String username, String passwordHash, String email) {
+    public UserModel(String username, String passwordHash, String email) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
     }
 
-    protected User() {}
+    protected UserModel() {}
 
     public Long getId() {
         return id;

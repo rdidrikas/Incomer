@@ -25,7 +25,7 @@ const AuthPage = () => {
 
   // Single state object for form data
   const [formData, setFormData] = useState({
-    username: '',
+    name: '',
     email: '',
     password: '',
   });
@@ -36,11 +36,22 @@ const AuthPage = () => {
   };
 
   // Handle form submission (placeholder for now)
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const endpoint = isLoginView ? '/api/login' : '/api/register';
+    const endpoint = isLoginView ? '/api/user/login' : '/api/user/register';
     console.log(`Submitting to ${endpoint} with data:`, formData);
     // Here you would use Axios to send formData to your Spring Boot backend
+    const payload = {
+      name: formData.name,
+      email: formData.email,
+      password: formData.password
+    };
+    try {
+      const response = await Axis3DIcon.post(endpoint, payload);
+      
+    } catch (error) {
+      cosole.error("Failed to login/register user")
+    }
     alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
     navigate(`/`);
   };
@@ -72,7 +83,7 @@ const AuthPage = () => {
              <InputField 
                 icon={User}
                 type="text"
-                name="username"
+                name="name"
                 placeholder="Full Name"
                 value={formData.username}
                 onChange={handleChange}

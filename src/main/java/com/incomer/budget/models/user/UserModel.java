@@ -19,7 +19,7 @@ public class UserModel {
     @NotNull(message = "Email is required.")
     private String email;
 
-    // This field should only store a securely hashed password, never plain text.
+    // This field should only store a securely hashed password
     @NotNull(message = "Password is required.")
     private String passwordHash;
 

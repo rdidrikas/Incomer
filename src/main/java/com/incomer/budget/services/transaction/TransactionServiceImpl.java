@@ -1,9 +1,11 @@
 package com.incomer.budget.services.transaction;
 
 import com.incomer.budget.enums.IncomeCategories;
+import com.incomer.budget.exceptions.AppException;
 import com.incomer.budget.repositories.transactions.ExpenseRepository;
 import com.incomer.budget.repositories.transactions.IncomeRepository;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.incomer.budget.enums.ExpenseCategories;
@@ -19,26 +21,28 @@ public class TransactionServiceImpl implements TransactionService {
         this.expenseRepository = expenseRepository;
     }
 
+    // the nullness of category and transaction id should be checked before, not here
+
     @Override
     public void changeIncomeCategory(Long transactionId, IncomeCategories newCategory) {
-       
-        if(transactionId == null) throw new IllegalArgumentException("Transaction ID is null");
-        if(newCategory == null) throw new IllegalArgumentException("New category is null");
-
         var income = incomeRepository.findById(transactionId)
-            .orElseThrow(() -> new IllegalArgumentException("Income transaction not found with ID: " + transactionId));
+            .orElseThrow(() -> new AppException(
+                "Income transaction with ID: " + transactionId + " not found",
+                HttpStatus.NOT_FOUND,
+                4043
+            ));
         income.setCategory(newCategory);
         incomeRepository.save(income);
     }
 
     @Override
     public void changeExpenseCategory(Long transactionId, ExpenseCategories newCategory) {
-
-        if(transactionId == null) throw new IllegalArgumentException("Transaction ID is null");
-        if(newCategory == null) throw new IllegalArgumentException("New category is null");
-
         var expense = expenseRepository.findById(transactionId)
-            .orElseThrow(() -> new IllegalArgumentException("Expense transaction not found with ID: " + transactionId));
+            .orElseThrow(() -> new AppException(
+                "Expense transaction with ID: " + transactionId + " not found",
+                HttpStatus.NOT_FOUND,
+                4044
+            ));
         expense.setCategory(newCategory);
         expenseRepository.save(expense);
     }

@@ -10,27 +10,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 
-/**
- * Abstract base class representing a financial transaction.
- * <p>
- * This class provides common fields and validation for all transaction types,
- * such as account ID, amount, date, and category. It is intended to be extended
- * by concrete transaction classes (e.g., IncomeTransaction, ExpenseTransaction)
- * that specify the type of category and may add additional fields or behavior.
- * </p>
- *
- * param <T> the type of the category associated with the transaction. Subclasses
- *            should specify a concrete type for T, such as an enum or class representing
- *            transaction categories.
- *
- * <h2>How to extend</h2>
- * <ul>
- *   <li>Create a subclass specifying the category type parameter.</li>
- *   <li>Add any additional fields or methods specific to the transaction type.</li>
- *   <li>Optionally, add further validation or business logic as needed.</li>
- * </ul>
- */
-
 @MappedSuperclass
 public abstract class Transaction<T> {
 

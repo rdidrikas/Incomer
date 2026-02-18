@@ -8,4 +8,5 @@ import com.incomer.budget.models.user.UserModel;
 
 public interface UserRepository extends JpaRepository<UserModel, Long>{
     public Optional<UserModel> findByEmail(String email);
+    public boolean existsByEmail(String email);
 }

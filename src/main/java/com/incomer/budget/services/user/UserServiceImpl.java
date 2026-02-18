@@ -1,11 +1,12 @@
 package com.incomer.budget.services.user;
 
-import java.util.Optional;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.incomer.budget.dto.user.UserLoginDto;
+import com.incomer.budget.exceptions.AppException;
 import com.incomer.budget.models.user.UserModel;
 import com.incomer.budget.repositories.user.UserRepository;
 
@@ -20,34 +21,37 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void registerUser(String username, String password, String email) {
-        // Implement validation later
-        
-
         UserModel user = new UserModel(username, email, password);
         userRepository.save(user);
     }
 
     @Override
-    public Boolean loginUser(UserLoginDto loginDto) {
-        Optional<UserModel> user = findUserByEmail(loginDto.email());
-        if(user.isPresent()) {
-            return user.get().getPassword().equals(loginDto.password());
+    public void loginUser(UserLoginDto loginDto) {
+        UserModel user = findUserByEmail(loginDto.email());
+        if(!user.getPassword().equals(loginDto.password())) {
+            throw new AppException("Incorrect password", HttpStatus.UNAUTHORIZED, 1005);
         }
-        return false;
     }
 
     @Override
-    public Optional<UserModel> findUserByEmail(String email) {
-        return userRepository.findByEmail(email);
+    public UserModel findUserByEmail(String email) {
+        return userRepository.findByEmail(email)
+            .orElseThrow(() -> new AppException(
+                "User with email: " + email + " not found",
+                HttpStatus.NOT_FOUND,
+                4041));
     }
 
     @Override
-    public Optional<UserModel> findUserById(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return userRepository.findById(id);
+    public UserModel findUserById(Long id) {
+        return userRepository.findById(id)
+            .orElseThrow(() -> new AppException(
+                "User with ID: " + id + " not found", 
+                HttpStatus.NOT_FOUND, 
+                4041
+            ));
     }
+
 
     @Override
     public List<UserModel> getAllUsers() {

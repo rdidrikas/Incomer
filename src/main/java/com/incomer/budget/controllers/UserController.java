@@ -18,7 +18,6 @@ import jakarta.validation.Valid;
 import com.incomer.budget.dto.user.UserRegistrationDto;
 import com.incomer.budget.dto.user.UserLoginDto;
 
-import java.util.Optional;
 import java.util.List;
 
 @RestController
@@ -32,27 +31,22 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> createUser(@Valid @RequestBody UserRegistrationDto registrationDto) {
-        try {
-            userService.registerUser(
-                registrationDto.name().toLowerCase(), 
-                registrationDto.password(),  
-                registrationDto.email()
-            );
-            return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Registration failed: " + e.getMessage());
-        }
+    public ResponseEntity<String> createUser(@Valid @RequestBody UserRegistrationDto registrationDto) {
+        userService.registerUser(
+            registrationDto.name().toLowerCase(), 
+            registrationDto.password(),  
+            registrationDto.email()
+        );
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
     }
+
 
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@Valid @RequestBody UserLoginDto loginDto) {
-        try {
-            Boolean success = userService.loginUser(loginDto);
-            return success ? ResponseEntity.status(HttpStatus.OK).body("User login successuful!") : ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("User login unsuccessful!");   
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Login failed: " + e.getMessage());
-        }
+        userService.loginUser(loginDto);
+        return ResponseEntity.status(HttpStatus.OK).body("User login successuful!");   
+   
     }
 
     @GetMapping("/getUsers")
@@ -62,24 +56,12 @@ public class UserController {
 
     @GetMapping("/getUserById")
     public ResponseEntity<UserModel> getUserById(@RequestParam Long id) {
-        Optional<UserModel> userOptional = userService.findUserById(id);
-        if (userOptional.isPresent()) {
-            // Status 200 OK with the User object in the body
-            return ResponseEntity.ok(userOptional.get());
-        } else {
-            // Status 404 NOT FOUND with no body
-            return ResponseEntity.notFound().build();
-        }
+        return ResponseEntity.ok(userService.findUserById(id));
     }
     
     @GetMapping("/getUserByEmail")
     public ResponseEntity<UserModel> getUserByEmail(@RequestParam String email) {
-        Optional<UserModel> userOptional = userService.findUserByEmail(email);
-        if (userOptional.isPresent()) {
-            return ResponseEntity.ok(userOptional.get());
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+        return ResponseEntity.ok(userService.findUserByEmail(email));
     }
 
 }

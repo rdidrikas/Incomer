@@ -21,6 +21,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public void registerUser(String username, String password, String email) {
         // Implement validation later
+        
+
         UserModel user = new UserModel(username, email, password);
         userRepository.save(user);
     }

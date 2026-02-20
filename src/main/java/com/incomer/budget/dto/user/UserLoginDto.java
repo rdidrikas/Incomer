@@ -1,6 +1,8 @@
 package com.incomer.budget.dto.user;
 
+import jakarta.validation.constraints.NotBlank;
+
 public record UserLoginDto(
-    String email,
-    String password
+    @NotBlank String email,
+    @NotBlank String password
 ) {}

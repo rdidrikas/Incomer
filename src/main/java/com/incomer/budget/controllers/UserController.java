@@ -33,7 +33,7 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<String> createUser(@Valid @RequestBody UserRegistrationDto registrationDto) {
         userService.registerUser(
-            registrationDto.name().toLowerCase(), 
+            registrationDto.name(), 
             registrationDto.password(),  
             registrationDto.email().trim()
         );

@@ -51,7 +51,7 @@ const AuthPage = () => {
       const response = await axios.post(endpoint, payload);
       console.log("Server Response:", response.data);
       alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
-      // maybe store a flag that the user is logged in
+      localStorage.setItem('isLoggedIn', 'true');
       navigate(`/`);
     } catch (error) {
       const serverError = error.response?.data;

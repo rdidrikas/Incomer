@@ -43,8 +43,8 @@ const AuthPage = () => {
     console.log(`Submitting to ${endpoint} with data:`, formData);
     // Here you would use Axios to send formData to your Spring Boot backend
     const payload = {
-      name: formData.name,
-      email: formData.email,
+      name: formData.name.trim(),
+      email: formData.email.trim().toLowerCase(),
       password: formData.password
     };
     try {
@@ -54,9 +54,10 @@ const AuthPage = () => {
       // maybe store a flag that the user is logged in
       navigate(`/`);
     } catch (error) {
-      const serverMessage = error.response?.data || "Server is unreachable";
-      console.error("Auth Error:", serverMessage);
-      alert(serverMessage);
+      const serverError = error.response?.data;
+      const errorMessage = serverError?.message || "Something went wrong";
+      console.error("Auth Error:", serverError);
+      alert(`Error ${serverError?.errorCode}: ${errorMessage}`);
     }
   };
 

@@ -21,11 +21,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void registerUser(String username, String password, String email) {
+        System.out.println("Registering email: " + email); // debug
         if(userRepository.existsByEmail(email)){
             throw new AppException("User already exists with this email", HttpStatus.CONFLICT, 1006);
         }
         if(password.length() < 6) throw new AppException("Password must be at least 6 characters long", HttpStatus.BAD_REQUEST, 1007);
-        UserModel user = new UserModel(username, email, password);
+        UserModel user = new UserModel(username, password, email);
         userRepository.save(user);
     }
 

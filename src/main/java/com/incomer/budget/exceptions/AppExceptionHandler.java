@@ -33,4 +33,15 @@ public class AppExceptionHandler {
 
         return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
     }
+    @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
+    public ResponseEntity<ExceptionDto> handleValidation(jakarta.validation.ConstraintViolationException ex) {
+        String message = ex.getConstraintViolations().iterator().next().getMessage();
+        ExceptionDto body = new ExceptionDto(
+            LocalDateTime.now(),
+            HttpStatus.BAD_REQUEST,
+            message,
+            1008
+        );
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
 }

@@ -35,7 +35,7 @@ public class UserController {
         userService.registerUser(
             registrationDto.name().toLowerCase(), 
             registrationDto.password(),  
-            registrationDto.email()
+            registrationDto.email().trim()
         );
         
         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");

@@ -1,16 +1,23 @@
 package com.incomer.budget.controllers;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.incomer.budget.models.User;
+import com.incomer.budget.models.user.UserModel;
 import com.incomer.budget.services.user.UserService;
-import java.util.Optional;
+
+import jakarta.validation.Valid;
+
+import com.incomer.budget.dto.user.UserRegistrationDto;
+import com.incomer.budget.dto.user.UserLoginDto;
+
 import java.util.List;
 
 @RestController
@@ -23,37 +30,38 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PostMapping("/createUser")
-    public @ResponseBody String createUser(@RequestParam String name, @RequestParam String password, @RequestParam String email) {
-        userService.registerUser(name, password,  email);
-        return "User created: " + name + " with email: " + email;
+    @PostMapping("/register")
+    public ResponseEntity<String> createUser(@Valid @RequestBody UserRegistrationDto registrationDto) {
+        userService.registerUser(
+            registrationDto.name(), 
+            registrationDto.password(),  
+            registrationDto.email().trim()
+        );
+        
+        return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
+    }
+
+
+    @PostMapping("/login")
+    public ResponseEntity<?> loginUser(@Valid @RequestBody UserLoginDto loginDto) {
+        userService.loginUser(loginDto);
+        return ResponseEntity.status(HttpStatus.OK).body("User login successuful!");   
+   
     }
 
     @GetMapping("/getUsers")
-    public @ResponseBody List<User> getUsers() {
+    public @ResponseBody List<UserModel> getUsers() {
         return userService.getAllUsers();
     }
 
     @GetMapping("/getUserById")
-    public ResponseEntity<User> getUserById(@RequestParam Long id) {
-        Optional<User> userOptional = userService.findUserById(id);
-        if (userOptional.isPresent()) {
-            // Status 200 OK with the User object in the body
-            return ResponseEntity.ok(userOptional.get());
-        } else {
-            // Status 404 NOT FOUND with no body
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<UserModel> getUserById(@RequestParam Long id) {
+        return ResponseEntity.ok(userService.findUserById(id));
     }
     
     @GetMapping("/getUserByEmail")
-    public ResponseEntity<User> getUserByEmail(@RequestParam String email) {
-        Optional<User> userOptional = userService.findUserByEmail(email);
-        if (userOptional.isPresent()) {
-            return ResponseEntity.ok(userOptional.get());
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<UserModel> getUserByEmail(@RequestParam String email) {
+        return ResponseEntity.ok(userService.findUserByEmail(email));
     }
 
 }

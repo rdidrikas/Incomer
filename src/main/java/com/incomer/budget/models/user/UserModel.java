@@ -1,35 +1,33 @@
-package com.incomer.budget.models;
+package com.incomer.budget.models.user;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
 
 @Entity
-public class User {
+public class UserModel {
     @Id
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull(message = "Username is required.")
+    @Column(nullable = false)
     private String username;
 
-    @Email(message = "Email should be valid.")
-    @NotNull(message = "Email is required.")
+    @Column(nullable = false, unique = true)
     private String email;
 
-    // This field should only store a securely hashed password, never plain text.
-    @NotNull(message = "Password is required.")
+    // This field should only store a securely hashed password
+    @Column(nullable = false)
     private String passwordHash;
 
-    public User(String username, String passwordHash, String email) {
+    public UserModel(String username, String passwordHash, String email) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
     }
 
-    protected User() {}
+    protected UserModel() {}
 
     public Long getId() {
         return id;

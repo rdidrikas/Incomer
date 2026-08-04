@@ -1,19 +1,13 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import Home from './pages/Home';
 import Budgets from './pages/Budgets'; 
 import Transactions from './pages/Transactions';
 import AuthPage from './pages/AuthPage';
 
-const isAuthenticated = () => {
-  return localStorage.getItem('isLoggedIn') === 'true';
-};
-
-const ProtectedRoute = ({ children }) => {
-  if (!isAuthenticated()) {
-    return <Navigate to="/login" replace />;
-  }
-  return children;
+// Simple check
+const ProtectedRoute = () => {
+  const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+  return isLoggedIn ? <Outlet /> : <Navigate to="/login" replace />;
 };
 
 function App() {
@@ -22,11 +16,13 @@ function App() {
       {/* Public Route */}
       <Route path="/login" element={<AuthPage />} />
 
-      {/* Protected Routes */}
-      <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-      <Route path="/budgets" element={<ProtectedRoute><Budgets /></ProtectedRoute>} />
-      <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
-    
+      {/* Grouped Protected Routes */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/budgets" element={<Budgets />} />
+        <Route path="/transactions" element={<Transactions />} />
+      </Route>
+
       {/* Catch-all */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

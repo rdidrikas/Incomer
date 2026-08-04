@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Wallet, 
@@ -10,6 +11,14 @@ import {
 const Sidebar = ({ isOpen, activeTab, onTabChange }) => {
   const menuItems = ['Dashboard', 'Transactions', 'Reports', 'Settings'];
   const icons = [LayoutDashboard, ArrowRightLeft, Wallet, Settings];
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userEmail');
+    navigate('/login', { replace: true });
+  };
 
   return (
     <aside className={`${isOpen ? 'w-64' : 'w-0'} transition-all duration-300 bg-slate-900 text-white hidden md:flex flex-col`}>
@@ -35,7 +44,9 @@ const Sidebar = ({ isOpen, activeTab, onTabChange }) => {
       </nav>
 
       <div className="p-4 border-t border-slate-800">
-        <button className="flex items-center gap-3 px-4 py-2 text-slate-400 hover:text-white text-sm font-medium w-full">
+        <button 
+          onClick={handleLogout}
+          className="flex items-center gap-3 px-4 py-2 text-slate-400 hover:text-white text-sm font-medium w-full">
           <LogOut size={18} />
           <span>Sign Out</span>
         </button>

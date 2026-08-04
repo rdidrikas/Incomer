@@ -57,6 +57,8 @@ const AuthPage = () => {
       console.log("Server Response:", response.data);
       alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
       localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('userEmail', response.data.email); 
+      localStorage.setItem('userId', response.data.id);
       navigate(`/`);
     } catch (error) {
       const serverError = error.response?.data;

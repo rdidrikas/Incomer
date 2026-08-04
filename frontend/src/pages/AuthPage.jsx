@@ -41,12 +41,17 @@ const AuthPage = () => {
     e.preventDefault();
     const endpoint = isLoginView ? '/api/user/login' : '/api/user/register';
     console.log(`Submitting to ${endpoint} with data:`, formData);
-    // Here you would use Axios to send formData to your Spring Boot backend
-    const payload = {
-      name: formData.name.trim(),
-      email: formData.email.trim().toLowerCase(),
-      password: formData.password
-    };
+    // Send name only during registration
+    const payload = isLoginView
+      ? {
+          email: formData.email.trim().toLowerCase(),
+          password: formData.password,
+        }
+      : {
+          name: formData.name.trim(),
+          email: formData.email.trim().toLowerCase(),
+          password: formData.password,
+        };
     try {
       const response = await axios.post(endpoint, payload);
       console.log("Server Response:", response.data);

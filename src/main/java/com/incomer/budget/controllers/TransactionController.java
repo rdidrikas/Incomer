@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping(path = "api/transaction")
+@RequestMapping(path = "/api/transaction")
 public class TransactionController {
 
     private final TransactionService transactionService;

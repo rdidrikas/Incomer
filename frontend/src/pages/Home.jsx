@@ -1,4 +1,5 @@
 import React, {useState, useEffect, useMemo} from 'react';
+import axios from 'axios';
 import Sidebar from '../components/ui/Sidebar';
 import Header from '../components/ui/Header';
 import DateNavigator from '../components/budget_views/DateNavigator';
@@ -24,15 +25,18 @@ const Home = () => {
 
     // 1. Fetch transactions from the backend database on page load
     useEffect(() => {
+        console.log('Stored userId from localStorage:', userId); // 👈 Check 1
+
         const fetchTransactions = async () => {
             try {
                 const response = await axios.get('/api/transaction/getTransactions', {
                     params: { accountId: userId }
                 });
-                // Convert ISO string dates from DB into JS Date objects
+                console.log('Raw DB Response:', response.data); // 👈 Check 2
+
                 const formattedData = response.data.map(tx => ({
                     ...tx,
-                    date: new Date(tx.date)
+                    date: parseLocalDate(tx.date)
                 }));
 
                 setTransactions(formattedData);
@@ -46,6 +50,7 @@ const Home = () => {
         if (userId) {
             fetchTransactions();
         } else {
+            console.warn('No userId found in localStorage! Skipping fetch.');
             setLoading(false);
         }
     }, [userId]);
@@ -81,16 +86,16 @@ const Home = () => {
         if (!formData.amount || !formData.category) return;
 
         const payload = {
-            userId: Number(userId),
+            accountId: Number(userId),
             type: formData.type,
             amount: Number(formData.amount),
             category: formData.category,
             description: formData.description,
-            date: currentDate.toISOString(), // Send formatted ISO string to backend
+            date: currentDate.toISOString().split('T')[0], // Send formatted ISO string to backend
         };
 
         try {
-            const response = await axios.post('/api/transactions', payload);
+            const response = await axios.post('/api/transaction/addTransaction', payload);
 
             // Construct object with backend ID and parsed Date object
             const newTx = {

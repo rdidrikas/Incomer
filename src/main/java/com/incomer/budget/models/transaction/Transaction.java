@@ -3,6 +3,8 @@ package com.incomer.budget.models.transaction;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
@@ -29,6 +31,7 @@ public abstract class Transaction<T> {
     protected LocalDate date;
 
     @NotNull(message = "Category is required.")
+    @Enumerated(EnumType.STRING)
     protected T category;
 
     public Transaction(Long accountId, BigDecimal amount, LocalDate date, T category) {

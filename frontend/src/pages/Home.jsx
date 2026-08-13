@@ -23,6 +23,16 @@ const Home = () => {
     // Get current logged-in user ID saved during auth/login
     const userId = localStorage.getItem('userId');
 
+    const parseLocalDate = (dateString) => {
+        if (!dateString) return new Date();
+        // If it's already an array or object, return it or handle accordingly
+        if (typeof dateString !== 'string') return new Date(dateString);
+
+        const dateOnly = dateString.split('T')[0];
+        const [year, month, day] = dateOnly.split('-').map(Number);
+        return new Date(year, month - 1, day);
+    };
+
     // 1. Fetch transactions from the backend database on page load
     useEffect(() => {
         console.log('Stored userId from localStorage:', userId); // 👈 Check 1

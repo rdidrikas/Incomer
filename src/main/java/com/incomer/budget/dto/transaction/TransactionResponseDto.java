@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record TransactionResponseDto(
-        @NotNull Long id,
+        Long id,
         @NotNull Long accountId,
         @NotBlank String type,        // "income" or "expense"
         @NotNull BigDecimal amount,

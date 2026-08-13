@@ -7,6 +7,7 @@ import com.incomer.budget.enums.IncomeCategories;
 import java.util.List;
 
 public interface TransactionService {
+    TransactionResponseDto addTransaction(TransactionResponseDto transactionResponseDto);
     void changeIncomeCategory(Long transactionId, IncomeCategories newCategory);
     void changeExpenseCategory(Long transactionId, ExpenseCategories newCategory);
     List<TransactionResponseDto> getAllTransactionsByAccountId(Long accountId);

@@ -5,8 +5,10 @@ import com.incomer.budget.models.transaction.Transaction;
 import com.incomer.budget.enums.IncomeCategories;
 import com.incomer.budget.enums.ExpenseCategories;
 
+import java.math.BigDecimal;
+
 public interface AccountService {
-    double getAccountBalance(Long accountId);
+    BigDecimal getAccountBalance(Long accountId);
     void deleteAccount(Long accountId);
     void saveAccount(AccountModel account);
     void updateAccountIncome(Transaction<IncomeCategories> transaction);

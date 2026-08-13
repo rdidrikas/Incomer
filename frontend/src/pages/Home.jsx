@@ -26,8 +26,9 @@ const Home = () => {
     useEffect(() => {
         const fetchTransactions = async () => {
             try {
-                const response = await axios.get(`/api/transactions/user/${userId}`);
-
+                const response = await axios.get('/api/transaction/getTransactions', {
+                    params: { accountId: userId }
+                });
                 // Convert ISO string dates from DB into JS Date objects
                 const formattedData = response.data.map(tx => ({
                     ...tx,

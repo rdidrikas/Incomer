@@ -2,7 +2,12 @@ package com.incomer.budget.controllers;
 
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.services.transaction.TransactionService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -18,6 +23,12 @@ public class TransactionController {
 
     public TransactionController(TransactionService transactionService) {
         this.transactionService = transactionService;
+    }
+
+    @PostMapping("/addTransaction")
+    public ResponseEntity<TransactionResponseDto> addTransaction(@Valid @RequestBody TransactionResponseDto dto) {
+        TransactionResponseDto savedTransaction = transactionService.addTransaction(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedTransaction);
     }
 
     @GetMapping("/getTransactions")

@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.incomer.budget.enums.ExpenseCategories;
 
+import java.math.BigDecimal;
+
 @Service
 public class AccountServiceImpl implements AccountService {
 
@@ -22,7 +24,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public double getAccountBalance(Long accountId) {
+    public BigDecimal getAccountBalance(Long accountId) {
         AccountModel account = accountRepository.findById(accountId)
                 .orElseThrow(() -> new AppException(
                     "Account with ID: " + accountId + " not found",
@@ -60,7 +62,7 @@ public class AccountServiceImpl implements AccountService {
                     HttpStatus.NOT_FOUND,
                     4042
                 ));
-        account.setBalance(account.getBalance() + transaction.getAmount());
+        account.setBalance(account.getBalance().add(transaction.getAmount()));
         accountRepository.save(account);
     }
 
@@ -73,7 +75,7 @@ public class AccountServiceImpl implements AccountService {
                 HttpStatus.NOT_FOUND,
                 4042
             ));
-        account.setBalance(account.getBalance() - transaction.getAmount());
+        account.setBalance(account.getBalance().subtract(transaction.getAmount()));
         accountRepository.save(account);
     }
 }

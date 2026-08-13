@@ -3,6 +3,8 @@ package com.incomer.budget.services.transaction;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.IncomeCategories;
 import com.incomer.budget.exceptions.AppException;
+import com.incomer.budget.models.transaction.ExpenseModel;
+import com.incomer.budget.models.transaction.IncomeModel;
 import com.incomer.budget.repositories.transactions.ExpenseRepository;
 import com.incomer.budget.repositories.transactions.IncomeRepository;
 
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 @Service
@@ -26,6 +29,41 @@ public class TransactionServiceImpl implements TransactionService {
     public TransactionServiceImpl(IncomeRepository incomeRepository, ExpenseRepository expenseRepository) {
         this.incomeRepository = incomeRepository;
         this.expenseRepository = expenseRepository;
+    }
+
+    @Override
+    public TransactionResponseDto addTransaction(TransactionResponseDto transactionResponseDto) {
+        if("expense".equalsIgnoreCase(transactionResponseDto.type())) {
+            ExpenseCategories category = ExpenseCategories.valueOf(transactionResponseDto.category().toUpperCase());
+            ExpenseModel eModel = new ExpenseModel(
+                    transactionResponseDto.accountId(),
+                    transactionResponseDto.amount(),
+                    transactionResponseDto.date(),
+                    category,
+                    transactionResponseDto.description()
+            );
+            ExpenseModel saved = expenseRepository.save(eModel);
+            return new TransactionResponseDto(
+                    saved.getId(), saved.getAccountId(), "expense",
+                    saved.getAmount(), saved.getCategory().name(),
+                    saved.getDescription(), saved.getDate()
+            );
+        } else {
+            IncomeCategories category = IncomeCategories.valueOf(transactionResponseDto.category().toUpperCase());
+            IncomeModel iModel = new IncomeModel(
+                    transactionResponseDto.accountId(),
+                    transactionResponseDto.amount(),
+                    transactionResponseDto.date(),
+                    category,
+                    transactionResponseDto.description()
+            );
+            IncomeModel saved = incomeRepository.save(iModel);
+            return new TransactionResponseDto(
+                    saved.getId(), saved.getAccountId(), "income",
+                    saved.getAmount(), saved.getCategory().name(),
+                    saved.getDescription(), saved.getDate()
+            );
+        }
     }
 
     // the nullness of category and transaction id should be checked before, not here

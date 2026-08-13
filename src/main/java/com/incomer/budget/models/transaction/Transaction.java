@@ -36,11 +36,12 @@ public abstract class Transaction<T> {
 
     protected String description;
 
-    public Transaction(Long accountId, BigDecimal amount, LocalDate date, T category) {
+    public Transaction(Long accountId, BigDecimal amount, LocalDate date, T category, String description) {
         this.accountId = accountId;
         this.amount = amount;
         this.date = date;
         this.category = category;
+        this.description = description;
     }
 
     protected Transaction(){}

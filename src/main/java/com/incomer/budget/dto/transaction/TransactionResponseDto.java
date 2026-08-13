@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-public record TransactionResponseDTO(
+public record TransactionResponseDto(
         @NotNull Long id,
         @NotNull Long accountId,
         @NotBlank String type,        // "income" or "expense"
@@ -14,4 +14,6 @@ public record TransactionResponseDTO(
         @NotBlank String category,    // Enum converted to String (e.g. "SALARY", "GROCERIES")
         String description,           // Optional (can be null or blank)
         @NotNull LocalDate date
-) {}
+) {
+    public LocalDate getDate() {return date;}
+}

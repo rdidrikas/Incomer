@@ -1,10 +1,13 @@
 package com.incomer.budget.services.transaction;
 
+import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.ExpenseCategories;
 import com.incomer.budget.enums.IncomeCategories;
+
+import java.util.List;
 
 public interface TransactionService {
     void changeIncomeCategory(Long transactionId, IncomeCategories newCategory);
     void changeExpenseCategory(Long transactionId, ExpenseCategories newCategory);
-    List<TransactionResponseDTO>
+    List<TransactionResponseDto> getAllTransactionsByAccountId(Long accountId);
 }

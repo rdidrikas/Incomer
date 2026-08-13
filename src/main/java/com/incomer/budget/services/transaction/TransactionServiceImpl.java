@@ -1,5 +1,6 @@
 package com.incomer.budget.services.transaction;
 
+import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.IncomeCategories;
 import com.incomer.budget.exceptions.AppException;
 import com.incomer.budget.repositories.transactions.ExpenseRepository;
@@ -10,6 +11,10 @@ import org.springframework.stereotype.Service;
 
 import com.incomer.budget.enums.ExpenseCategories;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
 
 @Service
 @Transactional
@@ -47,5 +52,18 @@ public class TransactionServiceImpl implements TransactionService {
             ));
         expense.setCategory(newCategory);
         expenseRepository.save(expense);
+    }
+
+    @Override
+    public List<TransactionResponseDto> getAllTransactionsByAccountId(Long accountId) {
+        var incomes = incomeRepository.findByAccountId(accountId).stream()
+                .map(i -> new TransactionResponseDto(i.getId(), accountId, "income", i.getAmount(), i.getCategory().name(), i.getDescription(), i.getDate()));
+
+        var expenses = expenseRepository.findByAccountId(accountId).stream()
+                .map(e -> new TransactionResponseDto(e.getId(), accountId, "expense", e.getAmount(), e.getCategory().name(), e.getDescription(), e.getDate()));
+
+        return Stream.concat(incomes, expenses)
+                .sorted(Comparator.comparing(TransactionResponseDto::getDate).reversed())
+                .toList();
     }
 }

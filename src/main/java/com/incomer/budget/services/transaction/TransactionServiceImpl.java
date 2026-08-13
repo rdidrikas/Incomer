@@ -9,8 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.incomer.budget.enums.ExpenseCategories;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class TransactionServiceImpl implements TransactionService {
 
     private final IncomeRepository incomeRepository;

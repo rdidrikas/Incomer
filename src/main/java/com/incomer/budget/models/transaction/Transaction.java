@@ -34,6 +34,8 @@ public abstract class Transaction<T> {
     @Enumerated(EnumType.STRING)
     protected T category;
 
+    protected String description;
+
     public Transaction(Long accountId, BigDecimal amount, LocalDate date, T category) {
         this.accountId = accountId;
         this.amount = amount;
@@ -82,4 +84,6 @@ public abstract class Transaction<T> {
     public void setId(Long id) {
         this.id = id;
     }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 }

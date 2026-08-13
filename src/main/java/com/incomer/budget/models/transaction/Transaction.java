@@ -1,5 +1,6 @@
 package com.incomer.budget.models.transaction;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import jakarta.validation.constraints.Min;
@@ -21,7 +22,7 @@ public abstract class Transaction<T> {
     protected Long accountId;
 
     @Min(value = 0, message = "Amount must be non-negative.")
-    protected double amount;
+    protected BigDecimal amount;
 
     @NotNull(message = "Transaction date is required.")
     @PastOrPresent(message = "Transaction date cannot be in the future.")
@@ -30,7 +31,7 @@ public abstract class Transaction<T> {
     @NotNull(message = "Category is required.")
     protected T category;
 
-    public Transaction(Long accountId, double amount, LocalDate date, T category) {
+    public Transaction(Long accountId, BigDecimal amount, LocalDate date, T category) {
         this.accountId = accountId;
         this.amount = amount;
         this.date = date;
@@ -39,11 +40,11 @@ public abstract class Transaction<T> {
 
     protected Transaction(){}
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 

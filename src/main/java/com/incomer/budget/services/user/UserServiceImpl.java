@@ -20,7 +20,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void registerUser(String username, String password, String email) {
+    public UserModel registerUser(String username, String password, String email) {
         System.out.println("Registering email: " + email); // debug
         if(userRepository.existsByEmail(email)){
             throw new AppException("User already exists with this email", HttpStatus.CONFLICT, 1006);
@@ -28,14 +28,16 @@ public class UserServiceImpl implements UserService {
         if(password.length() < 6) throw new AppException("Password must be at least 6 characters long", HttpStatus.BAD_REQUEST, 1007);
         UserModel user = new UserModel(username, password, email);
         userRepository.save(user);
+        return user;
     }
 
     @Override
-    public void loginUser(UserLoginDto loginDto) {
+    public UserModel loginUser(UserLoginDto loginDto) {
         UserModel user = findUserByEmail(loginDto.email());
         if(!user.getPassword().equals(loginDto.password())) {
             throw new AppException("Incorrect password", HttpStatus.UNAUTHORIZED, 1005);
         }
+        return user;
     }
 
     @Override

@@ -1,7 +1,10 @@
 package com.incomer.budget.models.transaction;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
@@ -21,29 +24,33 @@ public abstract class Transaction<T> {
     protected Long accountId;
 
     @Min(value = 0, message = "Amount must be non-negative.")
-    protected double amount;
+    protected BigDecimal amount;
 
     @NotNull(message = "Transaction date is required.")
     @PastOrPresent(message = "Transaction date cannot be in the future.")
     protected LocalDate date;
 
     @NotNull(message = "Category is required.")
+    @Enumerated(EnumType.STRING)
     protected T category;
 
-    public Transaction(Long accountId, double amount, LocalDate date, T category) {
+    protected String description;
+
+    public Transaction(Long accountId, BigDecimal amount, LocalDate date, T category, String description) {
         this.accountId = accountId;
         this.amount = amount;
         this.date = date;
         this.category = category;
+        this.description = description;
     }
 
     protected Transaction(){}
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 
@@ -78,4 +85,6 @@ public abstract class Transaction<T> {
     public void setId(Long id) {
         this.id = id;
     }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 }

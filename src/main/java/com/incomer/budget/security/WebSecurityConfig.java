@@ -40,7 +40,7 @@ public class WebSecurityConfig {
 			.csrf(csrf -> csrf.disable()) 
 			
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/api/user/register", "/api/user/login").permitAll()
+				.requestMatchers("/api/user/register", "/api/user/login", "/api/transaction/getTransactions", "/api/transaction/addTransaction").permitAll()
 				.anyRequest().authenticated()
 			)
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));

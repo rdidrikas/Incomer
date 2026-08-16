@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotNull;
 
+import java.math.BigDecimal;
+
 @Entity
 public class AccountModel {
     
@@ -19,9 +21,9 @@ public class AccountModel {
     private String accountName;
     
     @NotNull(message = "Balance is required.")
-    private double balance;
+    private BigDecimal balance;
 
-    public AccountModel(Long userId,String accountName, double balance) {
+    public AccountModel(Long userId,String accountName, BigDecimal balance) {
         this.userId = userId;
         this.accountName = accountName;
         this.balance = balance;
@@ -41,11 +43,11 @@ public class AccountModel {
         this.accountName = accountName;
     }
     
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
     
-    public void setBalance(double balance) {
+    public void setBalance(BigDecimal balance) {
         this.balance = balance;
     }
 

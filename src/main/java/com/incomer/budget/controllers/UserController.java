@@ -1,5 +1,6 @@
 package com.incomer.budget.controllers;
 
+import com.incomer.budget.dto.user.LoginResponseDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,10 +19,12 @@ import jakarta.validation.Valid;
 import com.incomer.budget.dto.user.UserRegistrationDto;
 import com.incomer.budget.dto.user.UserLoginDto;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping(path = "api/user")
+@RequestMapping(path = "/api/user")
 public class UserController {
     
     private final UserService userService;
@@ -31,22 +34,25 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> createUser(@Valid @RequestBody UserRegistrationDto registrationDto) {
-        userService.registerUser(
+    public ResponseEntity<?> createUser(@Valid @RequestBody UserRegistrationDto registrationDto) {
+        UserModel user = userService.registerUser(
             registrationDto.name(), 
             registrationDto.password(),  
             registrationDto.email().trim()
         );
-        
-        return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "User registered successfully");
+        response.put("accountId", user.getId());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@Valid @RequestBody UserLoginDto loginDto) {
-        userService.loginUser(loginDto);
-        return ResponseEntity.status(HttpStatus.OK).body("User login successuful!");   
-   
+        UserModel user = userService.loginUser(loginDto);
+        return ResponseEntity.ok(new LoginResponseDto("User login successful!", user.getId()));
     }
 
     @GetMapping("/getUsers")

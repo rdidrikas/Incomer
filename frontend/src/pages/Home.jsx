@@ -96,6 +96,7 @@ const Home = () => {
         if (!formData.amount || !formData.category || !formData.date) return;
 
         const payload = {
+            id: 0, // Dummy ID to prevent backend mapping failures,
             accountId: Number(userId),
             type: formData.type,
             amount: Number(formData.amount),

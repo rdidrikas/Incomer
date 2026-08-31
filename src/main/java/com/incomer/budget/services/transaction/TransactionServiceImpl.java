@@ -8,6 +8,7 @@ import com.incomer.budget.models.transaction.IncomeModel;
 import com.incomer.budget.repositories.transactions.ExpenseRepository;
 import com.incomer.budget.repositories.transactions.IncomeRepository;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 @Service
@@ -63,6 +63,28 @@ public class TransactionServiceImpl implements TransactionService {
                     saved.getAmount(), saved.getCategory().name(),
                     saved.getDescription(), saved.getDate()
             );
+        }
+    }
+
+    @Transactional
+    @Override
+    public void deleteTransaction(Long transactionId, String type) {
+        if (type == null) {
+            throw new IllegalArgumentException("Transaction type cannot be null");
+        }
+
+        if ("income".equalsIgnoreCase(type)) {
+            IncomeModel income = incomeRepository.findById(transactionId)
+                    .orElseThrow(() -> new EntityNotFoundException("Income transaction not found with id: " + transactionId));
+            incomeRepository.delete(income);
+
+        } else if ("expense".equalsIgnoreCase(type)) {
+            ExpenseModel expense = expenseRepository.findById(transactionId)
+                    .orElseThrow(() -> new EntityNotFoundException("Expense transaction not found with id: " + transactionId));
+            expenseRepository.delete(expense);
+
+        } else {
+            throw new IllegalArgumentException("Invalid transaction type: " + type);
         }
     }
 

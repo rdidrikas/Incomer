@@ -93,15 +93,16 @@ const Home = () => {
     };
 
     const handleCreateTransaction = async (formData) => {
-        if (!formData.amount || !formData.category) return;
+        if (!formData.amount || !formData.category || !formData.date) return;
 
         const payload = {
+            id: 0, // Dummy ID to prevent backend mapping failures,
             accountId: Number(userId),
             type: formData.type,
             amount: Number(formData.amount),
             category: formData.category,
             description: formData.description,
-            date: currentDate.toISOString().split('T')[0], // Send formatted ISO string to backend
+            date: formData.date,
         };
 
         try {

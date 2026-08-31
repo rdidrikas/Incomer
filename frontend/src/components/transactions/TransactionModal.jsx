@@ -27,11 +27,15 @@ const EXPENSE_CATEGORIES = [
 ];
 
 const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
+
+    const getTodayStr = () => new Date().toISOString().split('T')[0];
+
     const [formData, setFormData] = useState({
         type: 'expense',
         amount: '',
         category: '',
-        description: ''
+        description: '',
+        date: getTodayStr()
     });
 
     if (!isOpen) return null;
@@ -44,7 +48,7 @@ const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
     const handleSubmit = (e) => {
         e.preventDefault();
         onSubmit(formData);
-        setFormData({ type: 'expense', amount: '', category: '', description: '' });
+        setFormData({ type: 'expense', amount: '', category: '', description: '', date: getTodayStr() });
     };
 
     const currentCategories = formData.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
@@ -79,6 +83,17 @@ const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
                         >
                             Expense
                         </button>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Date</label>
+                        <input
+                            type="date"
+                            required
+                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-white"
+                            value={formData.date}
+                            onChange={(e) => setFormData({...formData, date: e.target.value})}
+                        />
                     </div>
 
                     <div>

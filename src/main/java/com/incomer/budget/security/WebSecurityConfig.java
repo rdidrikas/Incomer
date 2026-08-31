@@ -26,7 +26,7 @@ public class WebSecurityConfig {
 	UrlBasedCorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration configuration = new CorsConfiguration();
 		configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000"));
-		configuration.setAllowedMethods(Arrays.asList("GET","POST"));
+		configuration.setAllowedMethods(Arrays.asList("GET","POST", "DELETE", "UPDATE"));
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		source.registerCorsConfiguration("/**", configuration);
 		return source;
@@ -40,7 +40,8 @@ public class WebSecurityConfig {
 			.csrf(csrf -> csrf.disable()) 
 			
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/api/user/register", "/api/user/login", "/api/transaction/getTransactions", "/api/transaction/addTransaction").permitAll()
+				.requestMatchers("/api/user/register", "/api/user/login", "/api/transaction/getTransactions", "/api/transaction/addTransaction",
+                        "/api/transaction/{id}").permitAll()
 				.anyRequest().authenticated()
 			)
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));

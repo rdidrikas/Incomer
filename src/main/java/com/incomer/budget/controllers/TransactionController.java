@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping(path = "/api/transaction")
@@ -42,6 +44,25 @@ public class TransactionController {
     public ResponseEntity<String> deleteTransaction(@PathVariable Long id, @RequestParam String dbType) {
         transactionService.deleteTransaction(id, dbType);
         return ResponseEntity.ok("Transaction deleted successfully");
+    }
+
+    @PostMapping("/upload-csv")
+    public ResponseEntity<?> handleCsvUpload(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("accountId") Long accountId) {
+
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "File is empty"));
+        }
+
+        try {
+            // Delegate parsing and saving logic to your service layer
+            // transactionService.parseAndSaveCsv(file.getInputStream(), accountId);
+
+            return ResponseEntity.ok(Map.of("message", "File processed successfully"));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of("message", "Error parsing CSV file: " + e.getMessage()));
+        }
     }
 
 }

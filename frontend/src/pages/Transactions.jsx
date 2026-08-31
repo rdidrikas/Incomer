@@ -27,10 +27,12 @@ const Transactions = () => {
         (t.description && t.description.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
-    const handleDelete = async (id) => {
+    const handleDelete = async (id, type) => {
         if (!window.confirm('Delete this transaction?')) return;
         try {
-            await axios.delete(`/api/transaction/${id}`);
+            await axios.delete(`/api/transaction/${id}`, {
+                params: {dbType: type}
+            });
             setTransactions(transactions.filter(t => t.id !== id));
         } catch (error) {
             console.error('Error deleting:', error);
@@ -75,7 +77,7 @@ const Transactions = () => {
                             </td>
                             <td className="p-4 flex justify-end gap-3">
                                 <button className="text-slate-400 hover:text-blue-600 transition-colors"><Edit2 size={18} /></button>
-                                <button onClick={() => handleDelete(t.id)} className="text-slate-400 hover:text-rose-600 transition-colors"><Trash2 size={18} /></button>
+                                <button onClick={() => handleDelete(t.id, t.type)} className="text-slate-400 hover:text-rose-600 transition-colors"><Trash2 size={18} /></button>
                             </td>
                         </tr>
                     ))}

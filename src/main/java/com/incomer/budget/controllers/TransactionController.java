@@ -39,7 +39,7 @@ public class TransactionController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteTransaction(@PathVariable Long id) {
+    public ResponseEntity<String> deleteTransaction(@PathVariable Long id, @RequestParam String dbType) {
         return ResponseEntity.ok("Transaction deleted successfully");
     }
 

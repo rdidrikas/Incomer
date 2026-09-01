@@ -133,14 +133,15 @@ public class TransactionServiceImpl implements TransactionService {
                 .toList();
     }
 
-    public void processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException {
+    public List<CsvTransactionDto> processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException {
         List<CsvTransactionDto> transactions = importService.parseCsv(file, userId);
         if (autoUpdateRules) {
-            return;
+            return transactions;
         } else {
             for (CsvTransactionDto ct : transactions) {
                 addTransaction(ct.trDto());
             }
+            return null;
         }
     }
 }

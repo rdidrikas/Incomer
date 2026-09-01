@@ -1,5 +1,6 @@
 package com.incomer.budget.services.transaction;
 
+import com.incomer.budget.dto.transaction.CsvTransactionDto;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.ExpenseCategories;
 import com.incomer.budget.enums.IncomeCategories;
@@ -14,5 +15,5 @@ public interface TransactionService {
     void changeIncomeCategory(Long transactionId, IncomeCategories newCategory);
     void changeExpenseCategory(Long transactionId, ExpenseCategories newCategory);
     List<TransactionResponseDto> getAllTransactionsByAccountId(Long accountId);
-    void processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException;
+    List<CsvTransactionDto> processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException;
 }

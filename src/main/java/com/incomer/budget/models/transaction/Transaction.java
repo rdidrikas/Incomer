@@ -21,7 +21,7 @@ public abstract class Transaction<T> {
     private Long id;
 
     @NotNull(message = "Account ID is required.")
-    protected Long accountId;
+    protected Long userId;
 
     @Min(value = 0, message = "Amount must be non-negative.")
     protected BigDecimal amount;
@@ -36,8 +36,8 @@ public abstract class Transaction<T> {
 
     protected String description;
 
-    public Transaction(Long accountId, BigDecimal amount, LocalDate date, T category, String description) {
-        this.accountId = accountId;
+    public Transaction(Long userId, BigDecimal amount, LocalDate date, T category, String description) {
+        this.userId = userId;
         this.amount = amount;
         this.date = date;
         this.category = category;
@@ -70,12 +70,12 @@ public abstract class Transaction<T> {
         this.category = category;
     }
 
-    public Long getAccountId() {
-        return accountId;
+    public Long getUserId() {
+        return userId;
     }
 
-    public void setAccountId(Long accountId) {
-        this.accountId = accountId;
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public Long getId() {

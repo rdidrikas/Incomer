@@ -9,8 +9,8 @@ import jakarta.persistence.Entity;
 @Entity
 public class IncomeModel extends Transaction<IncomeCategories> {
 
-    public IncomeModel(Long accountId, BigDecimal amount, LocalDate date, IncomeCategories category, String description) {
-        super(accountId, amount, date, category, description);
+    public IncomeModel(Long userId, BigDecimal amount, LocalDate date, IncomeCategories category, String description) {
+        super(userId, amount, date, category, description);
     }
 
     protected IncomeModel() {}

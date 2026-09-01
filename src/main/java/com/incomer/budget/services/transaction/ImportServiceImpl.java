@@ -1,5 +1,6 @@
 package com.incomer.budget.services.transaction;
 
+import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.ExpenseCategories;
 import com.incomer.budget.enums.IncomeCategories;
 import com.incomer.budget.models.CategoryRule;
@@ -27,30 +28,46 @@ import org.apache.commons.csv.CSVRecord;
 @Service
 public class ImportServiceImpl implements ImportService {
 
-    private final CategoryRuleRepository ruleRepository;
-    private final TransactionService transactionService;
     private final CategorizationService categorizationService;
 
-    public ImportServiceImpl(CategoryRuleRepository ruleRepository, TransactionService transactionService, CategorizationService categorizationService) {
-        this.ruleRepository = ruleRepository;
-        this.transactionService = transactionService;
+    public ImportServiceImpl(CategorizationService categorizationService) {
         this.categorizationService = categorizationService;
     }
     @Override
-    public List<Transaction> parseCsv(MultipartFile file, Long id) throws IOException {
-        List<Transaction> transactions = new ArrayList<>();
-
-        CSVFormat format = CSVFormat.DEFAULT.builder()
-                .setDelimiter(';')
-                .setQuote('"')
-                .setIgnoreEmptyLines(true)
-                .build();
+    public List<TransactionResponseDto> parseCsv(MultipartFile file, Long id) throws IOException {
+        List<TransactionResponseDto> transactions = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
             // Skip metadata row manually
+            // 1. Skip metadata row (Line 1)
             reader.readLine();
 
-            try (CSVParser parser = new CSVParser(reader, format.builder().setHeader().setSkipHeaderRecord(true).build())) {
+            // 2. Read raw header row (Line 2)
+            String headerLine = reader.readLine();
+            if (headerLine == null) {
+                return transactions;
+            }
+
+            // 3. Strip trailing semicolon and quotes from the header line
+            headerLine = headerLine.trim();
+            if (headerLine.endsWith(";")) {
+                headerLine = headerLine.substring(0, headerLine.length() - 1);
+            }
+
+            // 4. Clean column names into an array
+            String[] headers = java.util.Arrays.stream(headerLine.split(";"))
+                    .map(h -> h.replace("\"", "").trim())
+                    .toArray(String[]::new);
+
+            // 5. Configure format with the explicit cleaned headers
+            CSVFormat format = CSVFormat.DEFAULT.builder()
+                    .setDelimiter(';')
+                    .setQuote('"')
+                    .setIgnoreEmptyLines(true)
+                    .setHeader(headers)
+                    .build();
+
+            try (CSVParser parser = new CSVParser(reader, format)) {
                 for (CSVRecord record : parser) {
                     // Just for SEB for now
                     String dateStr = record.get("DATA");
@@ -59,23 +76,22 @@ public class ImportServiceImpl implements ImportService {
                     String rawDescription = record.get("MOKĖJIMO PASKIRTIS");
                     String flowType = record.get("DEBETAS/KREDITAS");
 
-                    double dblAmount = Double.parseDouble(rawAmount.replace(",", "."));
-                    BigDecimal amount = BigDecimal.valueOf(dblAmount * 100);
+                    BigDecimal amount = new BigDecimal(rawAmount.replace(",", "."))
+                            .multiply(new BigDecimal("100"));
                     String type = "D".equalsIgnoreCase(flowType) ? "expense" : "income";
                     LocalDate date = LocalDate.parse(dateStr);
-                    String[] description = rawDescription.split(",");
+                    String displayDescription = (rawDescription != null && !rawDescription.isBlank())
+                            ? rawDescription.split(",")[0].trim()
+                            : (merchant != null ? merchant : "Imported Transaction");
 
+                    String rawCategory;
                     if (type.equals("expense")) {
-                        String rawCategory = categorizationService.determineCategory(id, merchant, "MISCELLANEOUS");
-                        ExpenseCategories category = ExpenseCategories.valueOf(rawCategory);
-                        ExpenseModel model = new ExpenseModel(id, amount, date, category, description[0]);
-                        transactions.add(model);
+                        rawCategory = categorizationService.determineCategory(id, merchant, "MISCELLANEOUS");
                     } else {
-                        String rawCategory = categorizationService.determineCategory(id, merchant, "OTHER");
-                        IncomeCategories category = IncomeCategories.valueOf(rawCategory);
-                        IncomeModel model = new IncomeModel(id, amount, date, category, description[0]);
-                        transactions.add(model);
+                        rawCategory = categorizationService.determineCategory(id, merchant, "OTHER");
                     }
+                    TransactionResponseDto t = new TransactionResponseDto(0L, id, type, amount, rawCategory, displayDescription, date); // 0 is just a placeholder, doesnt mean anything
+                    transactions.add(t);
                 }
             }
         }

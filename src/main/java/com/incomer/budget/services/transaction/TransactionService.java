@@ -3,7 +3,9 @@ package com.incomer.budget.services.transaction;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.ExpenseCategories;
 import com.incomer.budget.enums.IncomeCategories;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 public interface TransactionService {
@@ -12,4 +14,5 @@ public interface TransactionService {
     void changeIncomeCategory(Long transactionId, IncomeCategories newCategory);
     void changeExpenseCategory(Long transactionId, ExpenseCategories newCategory);
     List<TransactionResponseDto> getAllTransactionsByAccountId(Long accountId);
+    void processCsv(MultipartFile file, Long userId) throws IOException;
 }

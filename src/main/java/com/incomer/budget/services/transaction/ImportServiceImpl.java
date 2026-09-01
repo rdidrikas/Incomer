@@ -78,6 +78,8 @@ public class ImportServiceImpl implements ImportService {
                             ? rawDescription.split(",")[0].trim()
                             : (merchant != null ? merchant : "Imported Transaction");
 
+                    String effectiveMerchant = (merchant != null && !merchant.isBlank()) ? merchant : displayDescription;
+
                     String rawCategory;
                     if (type.equals("expense")) {
                         rawCategory = categorizationService.determineCategory(id, merchant, "MISCELLANEOUS");
@@ -92,8 +94,7 @@ public class ImportServiceImpl implements ImportService {
                     }
 
                     TransactionResponseDto t = new TransactionResponseDto(0L, id, type, amount, rawCategory, displayDescription, date); // 0 is just a placeholder, doesnt mean anything
-                    if(merchant != null && merchant.isEmpty()) merchant = displayDescription;
-                    CsvTransactionDto ct = new CsvTransactionDto(t, isUncategorized, merchant);
+                    CsvTransactionDto ct = new CsvTransactionDto(t, isUncategorized, effectiveMerchant);
                     transactions.add(ct);
                 }
             }

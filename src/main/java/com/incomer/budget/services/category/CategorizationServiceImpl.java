@@ -1,10 +1,13 @@
 package com.incomer.budget.services.category;
 
 import com.incomer.budget.models.CategoryRule;
+import com.incomer.budget.models.CategoryRuleDto;
 import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class CategorizationServiceImpl implements CategorizationService {
@@ -47,6 +50,31 @@ public class CategorizationServiceImpl implements CategorizationService {
 
             ruleRepository.save(rule);
         }
+    }
+
+    @Transactional
+    @Override
+    public void saveRuleBatch(List<CategoryRuleDto> dtos) {
+        if (dtos == null || dtos.isEmpty()) {
+            return;
+        }
+
+        List<CategoryRule> entities = dtos.stream()
+                .map(dto -> {
+                    String resolvedType = (dto.getType() != null && !dto.getType().isBlank())
+                            ? dto.getType().toUpperCase()
+                            : "EXPENSE";
+
+                    return new CategoryRule(
+                            dto.getUserId(),
+                            dto.getKeyword(),
+                            dto.getCategory(),
+                            resolvedType
+                    );
+                })
+                .collect(Collectors.toList());
+
+        ruleRepository.saveAll(entities);
     }
 
     @Override

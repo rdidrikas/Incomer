@@ -48,4 +48,9 @@ public class CategorizationServiceImpl implements CategorizationService {
             ruleRepository.save(rule);
         }
     }
+
+    @Override
+    public List<CategoryRule> getAllRules(Long userId) {
+        return ruleRepository.findByUserId(userId);
+    }
 }

@@ -21,7 +21,7 @@ const TransactionList = ({ transactions }) => (
               </div>
             </div>
             <span className={`font-semibold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}`}>
-              {t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount)}
+              {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
             </span>
           </div>
         ))

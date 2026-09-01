@@ -2,6 +2,7 @@ package com.incomer.budget.services.transaction;
 
 import com.incomer.budget.dto.transaction.CsvTransactionDto;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
+import com.incomer.budget.models.CategoryRule;
 import com.incomer.budget.services.category.CategorizationService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -60,9 +61,10 @@ public class ImportServiceImpl implements ImportService {
                     .setHeader(headers)
                     .build();
 
+            List<CategoryRule> userRules = categorizationService.getAllRules(id);
+
             try (CSVParser parser = new CSVParser(reader, format)) {
                 for (CSVRecord record : parser) {
-                    boolean isUncategorized = false;
 
                     // Just for SEB for now
                     String dateStr = record.get("DATA");
@@ -79,19 +81,8 @@ public class ImportServiceImpl implements ImportService {
                             : (merchant != null ? merchant : "Imported Transaction");
 
                     String effectiveMerchant = (merchant != null && !merchant.isBlank()) ? merchant : displayDescription;
-
-                    String rawCategory;
-                    if (type.equals("expense")) {
-                        rawCategory = categorizationService.determineCategory(id, merchant, "MISCELLANEOUS");
-                        if ("MISCELLANEOUS".equals(rawCategory)) {
-                            isUncategorized = true;
-                        }
-                    } else {
-                        rawCategory = categorizationService.determineCategory(id, merchant, "OTHER");
-                        if ("OTHER".equals(rawCategory)) {
-                            isUncategorized = true;
-                        }
-                    }
+                    String rawCategory = determineCategoryInMemory(userRules, effectiveMerchant, type);
+                    boolean isUncategorized = "MISCELLANEOUS".equals(rawCategory) || "OTHER".equals(rawCategory);
 
                     TransactionResponseDto t = new TransactionResponseDto(0L, id, type, amount, rawCategory, displayDescription, date); // 0 is just a placeholder, doesnt mean anything
                     CsvTransactionDto ct = new CsvTransactionDto(t, isUncategorized, effectiveMerchant);
@@ -100,5 +91,19 @@ public class ImportServiceImpl implements ImportService {
             }
         }
         return transactions;
+    }
+
+    private String determineCategoryInMemory(List<CategoryRule> rules, String targetText, String type) {
+        if (targetText == null || targetText.isBlank()) {
+            return "expense".equalsIgnoreCase(type) ? "MISCELLANEOUS" : "OTHER";
+        }
+
+        String textToSearch = targetText.toLowerCase();
+
+        return rules.stream()
+                .filter(rule -> rule.getKeyword() != null && textToSearch.contains(rule.getKeyword().toLowerCase()))
+                .map(CategoryRule::getCategory)
+                .findFirst()
+                .orElse("expense".equalsIgnoreCase(type) ? "MISCELLANEOUS" : "OTHER");
     }
 }

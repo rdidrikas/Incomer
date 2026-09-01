@@ -2,9 +2,15 @@ import React, { useState, useRef } from 'react';
 import axios from 'axios';
 import { Upload, FileText, X, CheckCircle2, AlertCircle, Tag } from 'lucide-react';
 
-const CATEGORIES = [
-    "GROCERIES", "UTILITIES", "ENTERTAINMENT", "TRANSPORT",
-    "DINING", "HEALTH", "SHOPPING", "MISCELLANEOUS", "OTHER"
+const EXPENSE_CATEGORIES = [
+    "GROCERIES", "UTILITIES", "ENTERTAINMENT", "TRANSPORTATION",
+    "HEALTHCARE", "EDUCATION", "GOING_OUT", "TRAVEL",
+    "PERSONAL_CARE", "MISCELLANEOUS"
+];
+
+const INCOME_CATEGORIES = [
+    "MAIN_JOB", "SECONDARY_JOB", "DIVIDENDS",
+    "GIFT", "MISC_JOB", "OTHER"
 ];
 
 const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
@@ -15,7 +21,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
     const [status, setStatus] = useState(null);
     const [message, setMessage] = useState('');
 
-    // Rule mappings state: { "ALUDE BUSI TRECIAS": { keyword: "BUSI TRECIAS", category: "DINING" } }
     const [ruleMappings, setRuleMappings] = useState({});
 
     const userId = localStorage.getItem('userId');
@@ -34,7 +39,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         setMessage('');
     };
 
-    // Step 1: Send CSV to preview endpoint to scan for uncategorized items
     const handleScanCsv = async () => {
         if (!file) return;
 
@@ -50,28 +54,33 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
 
-            const parsedDtos = response.data; // List<CsvTransactionDto>
-
-            // Extract items where isUncategorized is true
+            const parsedDtos = response.data;
             const uncategorized = parsedDtos.filter(item => item.isUncategorized);
 
             if (uncategorized.length > 0) {
-                // Populate unique merchants for rule creation UI
                 const initialRules = {};
+
                 uncategorized.forEach(item => {
-                    const merchantName = item.merchant || "Unknown";
+                    const merchantName = item.rawKeyword || item.merchant || "Unknown";
+                    const txDto = item.trDto || item.transaction || {};
+
+                    // Determine transaction type (EXPENSE or INCOME)
+                    const rawType = (txDto.type || 'EXPENSE').toUpperCase();
+                    const isExpense = rawType === 'EXPENSE';
+
                     if (!initialRules[merchantName]) {
                         initialRules[merchantName] = {
                             keyword: merchantName,
-                            category: item.transaction.type === 'expense' ? 'MISCELLANEOUS' : 'OTHER'
+                            type: rawType, // FIXED: Store required type ('EXPENSE' or 'INCOME')
+                            category: isExpense ? 'MISCELLANEOUS' : 'OTHER'
                         };
                     }
                 });
 
                 setRuleMappings(initialRules);
                 setStep('MAP_RULES');
+
             } else {
-                // No missing rules -> Proceed directly to full import
                 await executeFullImport();
             }
 
@@ -93,24 +102,25 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         }));
     };
 
-    // Step 2: Save missing rules, then trigger the full import with the stored file
     const handleSaveRulesAndImport = async () => {
         setIsProcessing(true);
         setStatus(null);
 
         try {
-            // 1. Format and POST new keyword rules to backend
-            const rulesPayload = Object.values(ruleMappings).map(rule => ({
-                userId: Number(userId),
-                keyword: rule.keyword.trim(),
-                category: rule.category
-            }));
+            // Filter out rules where user selected 'NONE' (skip category rule creation)
+            const rulesPayload = Object.values(ruleMappings)
+                .filter(rule => rule.category && rule.category !== 'NONE')
+                .map(rule => ({
+                    userId: Number(userId),
+                    keyword: rule.keyword.trim(),
+                    category: rule.category,
+                    type: rule.type // FIXED: Include type in backend payload
+                }));
 
             if (rulesPayload.length > 0) {
                 await axios.post('/api/categories/rules/batch', rulesPayload);
             }
 
-            // 2. Re-parse and save the CSV now that DB rules are updated
             await executeFullImport();
 
         } catch (error) {
@@ -121,7 +131,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         }
     };
 
-    // Helper: Sends stored file to the saving endpoint
     const executeFullImport = async () => {
         const formData = new FormData();
         formData.append('file', file);
@@ -132,7 +141,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         });
 
         setStatus('success');
-        setMessage(response.data.message || 'Transactions imported successfully!');
+        setMessage(response.data?.message || 'Transactions imported successfully!');
 
         if (onImportSuccess) onImportSuccess();
 
@@ -154,7 +163,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
 
-                {/* Modal Header */}
                 <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
                     <h3 className="font-bold text-slate-800">
                         {step === 'UPLOAD' ? 'Import Bank Statement' : 'Create Category Rules'}
@@ -164,9 +172,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                     </button>
                 </div>
 
-                {/* Modal Body */}
                 <div className="p-6 space-y-4 overflow-y-auto flex-1">
-                    {/* Alerts */}
                     {status === 'error' && (
                         <div className="flex items-center gap-2 p-3 bg-rose-50 text-rose-700 text-sm rounded-lg border border-rose-200">
                             <AlertCircle size={18} className="flex-shrink-0" />
@@ -181,7 +187,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                     )}
 
                     {step === 'UPLOAD' ? (
-                        /* Step 1: File Dropzone */
                         <div>
                             {!file ? (
                                 <div
@@ -215,53 +220,62 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                             )}
                         </div>
                     ) : (
-                        /* Step 2: Uncategorized Merchant Rules Input */
                         <div className="space-y-4">
                             <p className="text-xs text-slate-500">
-                                The following merchants didn't match existing rules. Edit the keyword to match future transactions and pick a category:
+                                The following merchants didn't match existing rules. Edit the keyword to match future transactions, or select <strong>-- Do Not Categorize --</strong> to skip:
                             </p>
 
                             <div className="space-y-3">
-                                {Object.entries(ruleMappings).map(([merchant, rule]) => (
-                                    <div key={merchant} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                                        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                                            <Tag size={13} className="text-blue-600" />
-                                            <span>Full Raw Text: <code className="bg-slate-200 px-1 py-0.5 rounded">{merchant}</code></span>
-                                        </div>
+                                {Object.entries(ruleMappings).map(([merchant, rule]) => {
+                                    const availableCategories = rule.type === 'INCOME' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <div>
-                                                <label className="text-[10px] font-bold text-slate-500 uppercase">Match Keyword</label>
-                                                <input
-                                                    type="text"
-                                                    value={rule.keyword}
-                                                    onChange={(e) => handleRuleFieldChange(merchant, 'keyword', e.target.value)}
-                                                    className="w-full text-xs p-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 bg-white"
-                                                    placeholder="e.g. IKI or ALUDE"
-                                                />
+                                    return (
+                                        <div key={merchant} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
+                                            <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                                                <div className="flex items-center gap-1.5">
+                                                    <Tag size={13} className="text-blue-600" />
+                                                    <span>Full Raw Text: <code className="bg-slate-200 px-1 py-0.5 rounded">{merchant}</code></span>
+                                                </div>
+                                                <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${rule.type === 'INCOME' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                                                    {rule.type}
+                                                </span>
                                             </div>
 
-                                            <div>
-                                                <label className="text-[10px] font-bold text-slate-500 uppercase">Category</label>
-                                                <select
-                                                    value={rule.category}
-                                                    onChange={(e) => handleRuleFieldChange(merchant, 'category', e.target.value)}
-                                                    className="w-full text-xs p-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 bg-white"
-                                                >
-                                                    {CATEGORIES.map(cat => (
-                                                        <option key={cat} value={cat}>{cat}</option>
-                                                    ))}
-                                                </select>
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase">Match Keyword</label>
+                                                    <input
+                                                        type="text"
+                                                        value={rule.keyword}
+                                                        onChange={(e) => handleRuleFieldChange(merchant, 'keyword', e.target.value)}
+                                                        className="w-full text-xs p-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 bg-white"
+                                                        placeholder="e.g. IKI or ALUDE"
+                                                    />
+                                                </div>
+
+                                                <div>
+                                                    <label className="text-[10px] font-bold text-slate-500 uppercase">Category</label>
+                                                    <select
+                                                        value={rule.category}
+                                                        onChange={(e) => handleRuleFieldChange(merchant, 'category', e.target.value)}
+                                                        className="w-full text-xs p-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 bg-white"
+                                                    >
+                                                        {/* Option to skip saving a rule for this merchant */}
+                                                        <option value="NONE">-- Do Not Categorize --</option>
+                                                        {availableCategories.map(cat => (
+                                                            <option key={cat} value={cat}>{cat}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </div>
                     )}
                 </div>
 
-                {/* Modal Footer */}
                 <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-2">
                     <button
                         onClick={handleResetAndClose}

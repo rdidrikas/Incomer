@@ -49,7 +49,7 @@ public class TransactionController {
     @PostMapping("/uploadCsv")
     public ResponseEntity<?> handleCsvUpload(
             @RequestParam("file") MultipartFile file,
-            @RequestParam("accountId") Long accountId) {
+            @RequestParam("userId") Long userId) {
 
         if (file.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("message", "File is empty"));
@@ -57,7 +57,7 @@ public class TransactionController {
 
         try {
             // Delegate parsing and saving logic to your service layer
-            // transactionService.parseAndSaveCsv(file.getInputStream(), accountId);
+            // transactionService.parseAndSaveCsv(file.getInputStream(), userId);
 
             return ResponseEntity.ok(Map.of("message", "File processed successfully"));
         } catch (Exception e) {

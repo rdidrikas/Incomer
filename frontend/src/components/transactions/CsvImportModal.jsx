@@ -43,7 +43,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         // Prepare multipart form data
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('accountId', userId);
+        formData.append('userId', userId);
 
         try {
             // Sends the file directly to your Spring Boot backend parser

@@ -1,5 +1,6 @@
 import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
+import {formatCurrency} from "../../utils/formatCurrency.js";
 
 const TransactionList = ({ transactions }) => (
   <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col h-full">
@@ -20,7 +21,7 @@ const TransactionList = ({ transactions }) => (
               </div>
             </div>
             <span className={`font-semibold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}`}>
-              {t.type === 'income' ? '+' : '-'}${t.amount}
+              {t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount)}
             </span>
           </div>
         ))

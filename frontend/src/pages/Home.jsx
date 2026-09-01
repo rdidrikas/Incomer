@@ -2,6 +2,7 @@ import React, {useState, useEffect, useMemo} from 'react';
 import axios from 'axios';
 import Sidebar from '../components/ui/Sidebar';
 import Header from '../components/ui/Header';
+import { formatCurrency } from '../utils/formatCurrency';
 import DateNavigator from '../components/budget_views/DateNavigator';
 import StatCard from '../components/budget_views/StatCard';
 import PieChartOverview from '../components/budget_views/PieChartOverview';
@@ -162,19 +163,19 @@ const Home = () => {
                             className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-center">
                             <p className="text-slate-500 text-sm font-medium mb-1">Net Balance</p>
                             <h3 className={`text-2xl font-bold ${totalIncome - totalExpense >= 0 ? 'text-slate-800' : 'text-rose-600'}`}>
-                                ${(totalIncome - totalExpense).toLocaleString()}
+                                {formatCurrency(totalIncome - totalExpense)}
                             </h3>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <PieChartOverview
-                            total={total}
-                            totalIncome={totalIncome}
-                            totalExpense={totalExpense}
+                            total={formatCurrency(total)}
+                            totalIncome={formatCurrency(totalIncome)}
+                            totalExpense={formatCurrency(totalExpense)}
                             incomePercentage={incomePercentage}
                             expensePercentage={expensePercentage}
-                            balance={totalIncome - totalExpense}
+                            balance={formatCurrency(totalIncome - totalExpense)}
                         />
                         <TransactionList transactions={currentMonthTransactions}/>
                     </div>

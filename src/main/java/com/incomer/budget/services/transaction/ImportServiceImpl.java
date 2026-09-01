@@ -76,8 +76,7 @@ public class ImportServiceImpl implements ImportService {
                     String rawDescription = record.get("MOKĖJIMO PASKIRTIS");
                     String flowType = record.get("DEBETAS/KREDITAS");
 
-                    BigDecimal amount = new BigDecimal(rawAmount.replace(",", "."))
-                            .multiply(new BigDecimal("100"));
+                    BigDecimal amount = new BigDecimal(rawAmount.replace(",", "."));
                     String type = "D".equalsIgnoreCase(flowType) ? "expense" : "income";
                     LocalDate date = LocalDate.parse(dateStr);
                     String displayDescription = (rawDescription != null && !rawDescription.isBlank())

@@ -25,11 +25,9 @@ import java.util.Map;
 public class TransactionController {
 
     private final TransactionService transactionService;
-    private final ImportService importService;
 
-    public TransactionController(TransactionService transactionService, ImportService importService) {
+    public TransactionController(TransactionService transactionService) {
         this.transactionService = transactionService;
-        this.importService = importService;
     }
 
     @PostMapping("/addTransaction")
@@ -59,7 +57,7 @@ public class TransactionController {
         }
 
         try {
-            importService.parseCsv(file, userId);
+            transactionService.processCsv(file, userId);
             return ResponseEntity.ok(Map.of("message", "File processed successfully"));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(Map.of("message", "Error parsing CSV file: " + e.getMessage()));

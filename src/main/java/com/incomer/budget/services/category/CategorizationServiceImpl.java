@@ -6,6 +6,7 @@ import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -58,23 +59,9 @@ public class CategorizationServiceImpl implements CategorizationService {
         if (dtos == null || dtos.isEmpty()) {
             return;
         }
-
-        List<CategoryRule> entities = dtos.stream()
-                .map(dto -> {
-                    String resolvedType = (dto.getType() != null && !dto.getType().isBlank())
-                            ? dto.getType().toUpperCase()
-                            : "EXPENSE";
-
-                    return new CategoryRule(
-                            dto.getUserId(),
-                            dto.getKeyword(),
-                            dto.getCategory(),
-                            resolvedType
-                    );
-                })
-                .collect(Collectors.toList());
-
-        ruleRepository.saveAll(entities);
+        for (CategoryRuleDto dto : dtos) {
+            createRuleIfNotExist(dto.getUserId(), dto.getKeyword(), dto.getCategory(), dto.getType());
+        }
     }
 
     @Override

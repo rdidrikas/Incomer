@@ -1,5 +1,6 @@
 package com.incomer.budget.services.transaction;
 
+import com.incomer.budget.dto.transaction.CsvTransactionDto;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.IncomeCategories;
 import com.incomer.budget.exceptions.AppException;
@@ -133,9 +134,13 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     public void processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException {
-        List<TransactionResponseDto> transactions = importService.parseCsv(file, userId, autoUpdateRules);
-        for (TransactionResponseDto t : transactions) {
-            addTransaction(t);
+        List<CsvTransactionDto> transactions = importService.parseCsv(file, userId);
+        if (autoUpdateRules) {
+            return;
+        } else {
+            for (CsvTransactionDto ct : transactions) {
+                addTransaction(ct.trDto());
+            }
         }
     }
 }

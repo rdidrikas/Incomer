@@ -1,6 +1,7 @@
 package com.incomer.budget.controllers;
 
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
+import com.incomer.budget.services.transaction.ImportService;
 import com.incomer.budget.services.transaction.TransactionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,9 +25,11 @@ import java.util.Map;
 public class TransactionController {
 
     private final TransactionService transactionService;
+    private final ImportService importService;
 
-    public TransactionController(TransactionService transactionService) {
+    public TransactionController(TransactionService transactionService, ImportService importService) {
         this.transactionService = transactionService;
+        this.importService = importService;
     }
 
     @PostMapping("/addTransaction")

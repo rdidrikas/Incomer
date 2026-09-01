@@ -16,20 +16,4 @@ public class ImportServiceImpl implements ImportService {
     public void parseCsv() {
 
     }
-
-    @Override
-    public void createRuleIfNotExist(Long userId, String rawKeyword, String assignedCategory, String type) {
-        String cleanKeyword = rawKeyword.trim();
-
-        boolean exists = ruleRepository.existsByUserIdAndKeywordIgnoreCase(userId, cleanKeyword);
-        if (!exists) {
-            CategoryRule rule = new CategoryRule();
-            rule.setUserId(userId);
-            rule.setKeyword(cleanKeyword.toUpperCase());
-            rule.setCategory(assignedCategory);
-            rule.setType(type);
-
-            ruleRepository.save(rule);
-        }
-    }
 }

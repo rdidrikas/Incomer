@@ -132,8 +132,8 @@ public class TransactionServiceImpl implements TransactionService {
                 .toList();
     }
 
-    public void processCsv(MultipartFile file, Long userId) throws IOException {
-        List<TransactionResponseDto> transactions = importService.parseCsv(file, userId);
+    public void processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException {
+        List<TransactionResponseDto> transactions = importService.parseCsv(file, userId, autoUpdateRules);
         for (TransactionResponseDto t : transactions) {
             addTransaction(t);
         }

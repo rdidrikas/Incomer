@@ -8,5 +8,5 @@ import java.io.IOException;
 import java.util.List;
 
 public interface ImportService {
-    List<TransactionResponseDto> parseCsv(MultipartFile file, Long id) throws IOException;
+    List<TransactionResponseDto> parseCsv(MultipartFile file, Long id, boolean autoUpdateRules) throws IOException;
     }

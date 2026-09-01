@@ -34,7 +34,7 @@ public class ImportServiceImpl implements ImportService {
         this.categorizationService = categorizationService;
     }
     @Override
-    public List<TransactionResponseDto> parseCsv(MultipartFile file, Long id) throws IOException {
+    public List<TransactionResponseDto> parseCsv(MultipartFile file, Long id, boolean autoUpdateRules) throws IOException {
         List<TransactionResponseDto> transactions = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {

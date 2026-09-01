@@ -50,14 +50,15 @@ public class TransactionController {
     @PostMapping("/uploadCsv")
     public ResponseEntity<?> handleCsvUpload(
             @RequestParam("file") MultipartFile file,
-            @RequestParam("userId") Long userId) {
+            @RequestParam("userId") Long userId,
+            @RequestParam(value = "autoUpdateRules", defaultValue = "false") boolean autoUpdateRules) {
 
         if (file.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("message", "File is empty"));
         }
 
         try {
-            transactionService.processCsv(file, userId);
+            transactionService.processCsv(file, userId, autoUpdateRules);
             return ResponseEntity.ok(Map.of("message", "File processed successfully"));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(Map.of("message", "Error parsing CSV file: " + e.getMessage()));

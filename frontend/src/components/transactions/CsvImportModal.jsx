@@ -8,6 +8,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
     const [isUploading, setIsUploading] = useState(false);
     const [status, setStatus] = useState(null); // 'success' | 'error' | null
     const [message, setMessage] = useState('');
+    const [autoUpdateRules, setAutoUpdateRules] = useState(false);
 
     const userId = localStorage.getItem('userId');
 
@@ -44,6 +45,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         const formData = new FormData();
         formData.append('file', file);
         formData.append('userId', userId);
+        formData.append('autoUpdateRules', autoUpdateRules);
 
         try {
             // Sends the file directly to your Spring Boot backend parser
@@ -148,6 +150,23 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                             </button>
                         </div>
                     )}
+                    {/* Auto-Update Rules Checkbox */}
+                    <div className="flex items-start gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <input
+                            type="checkbox"
+                            id="autoUpdateRules"
+                            checked={autoUpdateRules}
+                            onChange={(e) => setAutoUpdateRules(e.target.checked)}
+                            disabled={isUploading}
+                            className="mt-0.5 h-4 w-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
+                        />
+                        <label htmlFor="autoUpdateRules" className="text-xs text-slate-600 cursor-pointer select-none">
+                            <span className="font-semibold text-slate-800 block mb-0.5">
+                                Save missing rule definitions
+                            </span>
+                            Automatically create new rules when no existing matching category rule is found.
+                        </label>
+                    </div>
                 </div>
 
                 {/* Modal Footer */}

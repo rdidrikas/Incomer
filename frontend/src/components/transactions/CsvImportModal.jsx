@@ -61,7 +61,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                 const initialRules = {};
 
                 uncategorized.forEach(item => {
-                    const merchantName = item.rawKeyword || item.merchant || "Unknown";
+                    const merchantName = item.effectiveMerchant || item.merchant || item.rawKeyword || "Unknown";
                     const txDto = item.trDto || item.transaction || {};
 
                     // Determine transaction type (EXPENSE or INCOME)

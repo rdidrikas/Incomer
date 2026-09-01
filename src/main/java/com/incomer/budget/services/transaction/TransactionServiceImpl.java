@@ -42,7 +42,7 @@ public class TransactionServiceImpl implements TransactionService {
         if("expense".equalsIgnoreCase(transactionResponseDto.type())) {
             ExpenseCategories category = ExpenseCategories.valueOf(transactionResponseDto.category().toUpperCase());
             ExpenseModel eModel = new ExpenseModel(
-                    transactionResponseDto.accountId(),
+                    transactionResponseDto.userId(),
                     transactionResponseDto.amount(),
                     transactionResponseDto.date(),
                     category,
@@ -50,14 +50,14 @@ public class TransactionServiceImpl implements TransactionService {
             );
             ExpenseModel saved = expenseRepository.save(eModel);
             return new TransactionResponseDto(
-                    saved.getId(), saved.getAccountId(), "expense",
+                    saved.getId(), saved.getUserId(), "expense",
                     saved.getAmount(), saved.getCategory().name(),
                     saved.getDescription(), saved.getDate()
             );
         } else {
             IncomeCategories category = IncomeCategories.valueOf(transactionResponseDto.category().toUpperCase());
             IncomeModel iModel = new IncomeModel(
-                    transactionResponseDto.accountId(),
+                    transactionResponseDto.userId(),
                     transactionResponseDto.amount(),
                     transactionResponseDto.date(),
                     category,
@@ -65,7 +65,7 @@ public class TransactionServiceImpl implements TransactionService {
             );
             IncomeModel saved = incomeRepository.save(iModel);
             return new TransactionResponseDto(
-                    saved.getId(), saved.getAccountId(), "income",
+                    saved.getId(), saved.getUserId(), "income",
                     saved.getAmount(), saved.getCategory().name(),
                     saved.getDescription(), saved.getDate()
             );
@@ -121,12 +121,12 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
-    public List<TransactionResponseDto> getAllTransactionsByAccountId(Long accountId) {
-        var incomes = incomeRepository.findByAccountId(accountId).stream()
-                .map(i -> new TransactionResponseDto(i.getId(), accountId, "income", i.getAmount(), i.getCategory().name(), i.getDescription(), i.getDate()));
+    public List<TransactionResponseDto> getAllTransactionsByUserId(Long userId) {
+        var incomes = incomeRepository.findByUserId(userId).stream()
+                .map(i -> new TransactionResponseDto(i.getId(), userId, "income", i.getAmount(), i.getCategory().name(), i.getDescription(), i.getDate()));
 
-        var expenses = expenseRepository.findByAccountId(accountId).stream()
-                .map(e -> new TransactionResponseDto(e.getId(), accountId, "expense", e.getAmount(), e.getCategory().name(), e.getDescription(), e.getDate()));
+        var expenses = expenseRepository.findByUserId(userId).stream()
+                .map(e -> new TransactionResponseDto(e.getId(), userId, "expense", e.getAmount(), e.getCategory().name(), e.getDescription(), e.getDate()));
 
         return Stream.concat(incomes, expenses)
                 .sorted(Comparator.comparing(TransactionResponseDto::getDate).reversed())

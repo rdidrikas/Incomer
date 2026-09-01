@@ -14,6 +14,6 @@ public interface TransactionService {
     void deleteTransaction(Long transactionId, String type);
     void changeIncomeCategory(Long transactionId, IncomeCategories newCategory);
     void changeExpenseCategory(Long transactionId, ExpenseCategories newCategory);
-    List<TransactionResponseDto> getAllTransactionsByAccountId(Long accountId);
+    List<TransactionResponseDto> getAllTransactionsByUserId(Long userId);
     List<CsvTransactionDto> processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException;
 }

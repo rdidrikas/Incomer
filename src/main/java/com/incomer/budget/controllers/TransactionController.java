@@ -38,8 +38,8 @@ public class TransactionController {
     }
 
     @GetMapping("/getTransactions")
-    public @ResponseBody List<TransactionResponseDto> getTransactions(@RequestParam Long accountId) {
-        return transactionService.getAllTransactionsByAccountId(accountId);
+    public @ResponseBody List<TransactionResponseDto> getTransactions(@RequestParam Long userId) {
+        return transactionService.getAllTransactionsByUserId(userId);
     }
 
     @DeleteMapping("/{id}")

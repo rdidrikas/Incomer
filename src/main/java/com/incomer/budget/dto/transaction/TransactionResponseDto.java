@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 public record TransactionResponseDto(
         Long id,
-        @NotNull Long accountId,
+        @NotNull Long userId,
         @NotBlank String type,        // "income" or "expense"
         @NotNull BigDecimal amount,
         @NotBlank String category,    // Enum converted to String (e.g. "SALARY", "GROCERIES")

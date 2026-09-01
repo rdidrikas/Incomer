@@ -32,7 +32,7 @@ const PieChartOverview = ({ total, totalIncome, totalExpense, incomePercentage, 
         <div className="absolute inset-0 m-auto w-4/5 h-4/5 bg-white rounded-full flex flex-col items-center justify-center shadow-inner">
           <span className="text-slate-400 text-sm font-medium">Balance</span>
           <span className="text-2xl font-bold text-slate-800">
-            ${balance.toLocaleString()}
+            {balance.toLocaleString()}
           </span>
         </div>
       </div>

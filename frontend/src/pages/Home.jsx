@@ -2,12 +2,14 @@ import React, {useState, useEffect, useMemo} from 'react';
 import axios from 'axios';
 import Sidebar from '../components/ui/Sidebar';
 import Header from '../components/ui/Header';
+import { formatCurrency } from '../utils/formatCurrency';
 import DateNavigator from '../components/budget_views/DateNavigator';
 import StatCard from '../components/budget_views/StatCard';
 import PieChartOverview from '../components/budget_views/PieChartOverview';
 import TransactionList from '../components/transactions/TransactionList';
 import TransactionModal from '../components/transactions/TransactionModal';
-import {TrendingUp, TrendingDown} from 'lucide-react';
+import {TrendingUp, TrendingDown, Upload} from 'lucide-react';
+import CsvImportModal from '../components/transactions/CsvImportModal';
 
 const Home = () => {
     // State
@@ -15,6 +17,7 @@ const Home = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [activeTab, setActiveTab] = useState('Dashboard');
+    const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
 
     // Initialize transactions as an empty array instead of mock data
@@ -33,34 +36,27 @@ const Home = () => {
         return new Date(year, month - 1, day);
     };
 
-    // 1. Fetch transactions from the backend database on page load
+    const fetchTransactions = async () => {
+        try {
+            const response = await axios.get('/api/transaction/getTransactions', {
+                params: { accountId: userId }
+            });
+            const formattedData = response.data.map(tx => ({
+                ...tx,
+                date: parseLocalDate(tx.date)
+            }));
+            setTransactions(formattedData);
+        } catch (error) {
+            console.error('Failed to fetch transactions from DB:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        console.log('Stored userId from localStorage:', userId); // 👈 Check 1
-
-        const fetchTransactions = async () => {
-            try {
-                const response = await axios.get('/api/transaction/getTransactions', {
-                    params: { accountId: userId }
-                });
-                console.log('Raw DB Response:', response.data); // 👈 Check 2
-
-                const formattedData = response.data.map(tx => ({
-                    ...tx,
-                    date: parseLocalDate(tx.date)
-                }));
-
-                setTransactions(formattedData);
-            } catch (error) {
-                console.error('Failed to fetch transactions from DB:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         if (userId) {
             fetchTransactions();
         } else {
-            console.warn('No userId found in localStorage! Skipping fetch.');
             setLoading(false);
         }
     }, [userId]);
@@ -143,11 +139,22 @@ const Home = () => {
 
                 <div className="flex-1 overflow-y-auto p-4 md:p-8">
 
-                    <DateNavigator
-                        date={currentDate}
-                        onMonthChange={handleMonthChange}
-                        onAddClick={() => setIsModalOpen(true)}
-                    />
+                    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-6">
+                        <DateNavigator
+                            date={currentDate}
+                            onMonthChange={handleMonthChange}
+                            onAddClick={() => setIsModalOpen(true)}
+                        />
+
+                        {/* 5. CSV Import Button */}
+                        <button
+                            onClick={() => setIsCsvModalOpen(true)}
+                            className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-medium px-4 py-2.5 rounded-xl shadow-sm transition-all"
+                        >
+                            <Upload size={18} />
+                            <span>Import CSV</span>
+                        </button>
+                    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                         <StatCard title="Total Income" amount={totalIncome} type="income" icon={TrendingUp}/>
@@ -156,19 +163,19 @@ const Home = () => {
                             className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-center">
                             <p className="text-slate-500 text-sm font-medium mb-1">Net Balance</p>
                             <h3 className={`text-2xl font-bold ${totalIncome - totalExpense >= 0 ? 'text-slate-800' : 'text-rose-600'}`}>
-                                ${(totalIncome - totalExpense).toLocaleString()}
+                                {formatCurrency(totalIncome - totalExpense)}
                             </h3>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <PieChartOverview
-                            total={total}
-                            totalIncome={totalIncome}
-                            totalExpense={totalExpense}
+                            total={formatCurrency(total)}
+                            totalIncome={formatCurrency(totalIncome)}
+                            totalExpense={formatCurrency(totalExpense)}
                             incomePercentage={incomePercentage}
                             expensePercentage={expensePercentage}
-                            balance={totalIncome - totalExpense}
+                            balance={formatCurrency(totalIncome - totalExpense)}
                         />
                         <TransactionList transactions={currentMonthTransactions}/>
                     </div>
@@ -179,6 +186,12 @@ const Home = () => {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 onSubmit={handleCreateTransaction}
+            />
+
+            <CsvImportModal
+                isOpen={isCsvModalOpen}
+                onClose={() => setIsCsvModalOpen(false)}
+                onImportSuccess={fetchTransactions}
             />
         </div>
     );

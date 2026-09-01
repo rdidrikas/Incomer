@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Search, Edit2, Trash2 } from 'lucide-react';
+import {formatCurrency} from "../utils/formatCurrency.js";
 
 const Transactions = () => {
     const [transactions, setTransactions] = useState([]);
@@ -73,7 +74,7 @@ const Transactions = () => {
                             <td className="p-4 font-medium text-slate-800">{t.category}</td>
                             <td className="p-4 text-slate-500">{t.description || '-'}</td>
                             <td className={`p-4 font-bold ${t.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                {t.type === 'income' ? '+' : '-'}${t.amount}
+                                {t.type === 'income' ? '+' : '-'}{formatCurrency(t.amount)}
                             </td>
                             <td className="p-4 flex justify-end gap-3">
                                 <button className="text-slate-400 hover:text-blue-600 transition-colors"><Edit2 size={18} /></button>

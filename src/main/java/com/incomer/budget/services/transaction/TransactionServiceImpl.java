@@ -5,6 +5,7 @@ import com.incomer.budget.enums.IncomeCategories;
 import com.incomer.budget.exceptions.AppException;
 import com.incomer.budget.models.transaction.ExpenseModel;
 import com.incomer.budget.models.transaction.IncomeModel;
+import com.incomer.budget.models.transaction.Transaction;
 import com.incomer.budget.repositories.transactions.ExpenseRepository;
 import com.incomer.budget.repositories.transactions.IncomeRepository;
 
@@ -14,7 +15,9 @@ import org.springframework.stereotype.Service;
 
 import com.incomer.budget.enums.ExpenseCategories;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
@@ -25,10 +28,12 @@ public class TransactionServiceImpl implements TransactionService {
 
     private final IncomeRepository incomeRepository;
     private final ExpenseRepository expenseRepository;
+    private final ImportService importService;
 
-    public TransactionServiceImpl(IncomeRepository incomeRepository, ExpenseRepository expenseRepository) {
+    public TransactionServiceImpl(IncomeRepository incomeRepository, ExpenseRepository expenseRepository, ImportService importService) {
         this.incomeRepository = incomeRepository;
         this.expenseRepository = expenseRepository;
+        this.importService = importService;
     }
 
     @Override
@@ -125,5 +130,12 @@ public class TransactionServiceImpl implements TransactionService {
         return Stream.concat(incomes, expenses)
                 .sorted(Comparator.comparing(TransactionResponseDto::getDate).reversed())
                 .toList();
+    }
+
+    public void processCsv(MultipartFile file, Long userId) throws IOException {
+        List<TransactionResponseDto> transactions = importService.parseCsv(file, userId);
+        for (TransactionResponseDto t : transactions) {
+            addTransaction(t);
+        }
     }
 }

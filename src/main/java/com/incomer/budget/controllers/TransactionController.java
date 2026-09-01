@@ -46,7 +46,7 @@ public class TransactionController {
         return ResponseEntity.ok("Transaction deleted successfully");
     }
 
-    @PostMapping("/upload-csv")
+    @PostMapping("/uploadCsv")
     public ResponseEntity<?> handleCsvUpload(
             @RequestParam("file") MultipartFile file,
             @RequestParam("accountId") Long accountId) {

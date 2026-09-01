@@ -41,7 +41,7 @@ public class WebSecurityConfig {
 			
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/api/user/register", "/api/user/login", "/api/transaction/getTransactions", "/api/transaction/addTransaction",
-                        "/api/transaction/{id}").permitAll()
+                        "/api/transaction/{id}", "/api/transaction/uploadCsv").permitAll()
 				.anyRequest().authenticated()
 			)
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));

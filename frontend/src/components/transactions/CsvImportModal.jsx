@@ -47,7 +47,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
 
         try {
             // Sends the file directly to your Spring Boot backend parser
-            const response = await axios.post('/api/transaction/upload-csv', formData, {
+            const response = await axios.post('/api/transaction/uploadCsv', formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
                 }

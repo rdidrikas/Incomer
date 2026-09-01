@@ -59,9 +59,7 @@ public class TransactionController {
         }
 
         try {
-            // Delegate parsing and saving logic to your service layer
-            // transactionService.parseAndSaveCsv(file.getInputStream(), userId);
-
+            importService.parseCsv(file, userId);
             return ResponseEntity.ok(Map.of("message", "File processed successfully"));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(Map.of("message", "Error parsing CSV file: " + e.getMessage()));

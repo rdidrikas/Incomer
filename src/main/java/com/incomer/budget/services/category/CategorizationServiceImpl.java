@@ -2,9 +2,11 @@ package com.incomer.budget.services.category;
 
 import com.incomer.budget.models.CategoryRule;
 import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Service
 public class CategorizationServiceImpl implements CategorizationService {
 
     private final CategoryRuleRepository ruleRepository;

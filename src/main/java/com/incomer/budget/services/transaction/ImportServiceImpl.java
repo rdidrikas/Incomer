@@ -86,6 +86,9 @@ public class ImportServiceImpl implements ImportService {
                     String rawCategory;
                     if (type.equals("expense")) {
                         rawCategory = categorizationService.determineCategory(id, merchant, "MISCELLANEOUS");
+                        // Basically have here a check if there was a rule for that keyword and if not give a pop up to the user
+                        // where he can select the part of the company name/description will be the keyword and to
+                        // which category it correlates
                     } else {
                         rawCategory = categorizationService.determineCategory(id, merchant, "OTHER");
                     }

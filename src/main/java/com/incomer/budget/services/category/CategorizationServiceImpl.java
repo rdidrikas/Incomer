@@ -1,11 +1,15 @@
 package com.incomer.budget.services.category;
 
 import com.incomer.budget.models.CategoryRule;
+import com.incomer.budget.models.CategoryRuleDto;
 import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class CategorizationServiceImpl implements CategorizationService {
 
@@ -47,5 +51,21 @@ public class CategorizationServiceImpl implements CategorizationService {
 
             ruleRepository.save(rule);
         }
+    }
+
+    @Transactional
+    @Override
+    public void saveRuleBatch(List<CategoryRuleDto> dtos) {
+        if (dtos == null || dtos.isEmpty()) {
+            return;
+        }
+        for (CategoryRuleDto dto : dtos) {
+            createRuleIfNotExist(dto.getUserId(), dto.getKeyword(), dto.getCategory(), dto.getType());
+        }
+    }
+
+    @Override
+    public List<CategoryRule> getAllRules(Long userId) {
+        return ruleRepository.findByUserId(userId);
     }
 }

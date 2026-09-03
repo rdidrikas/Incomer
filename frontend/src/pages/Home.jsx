@@ -39,7 +39,7 @@ const Home = () => {
     const fetchTransactions = async () => {
         try {
             const response = await axios.get('/api/transaction/getTransactions', {
-                params: { accountId: userId }
+                params: { userId: userId }
             });
             const formattedData = response.data.map(tx => ({
                 ...tx,

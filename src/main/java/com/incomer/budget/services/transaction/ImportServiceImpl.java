@@ -1,20 +1,14 @@
 package com.incomer.budget.services.transaction;
 
+import com.incomer.budget.dto.transaction.CsvTransactionDto;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
-import com.incomer.budget.enums.ExpenseCategories;
-import com.incomer.budget.enums.IncomeCategories;
 import com.incomer.budget.models.CategoryRule;
-import com.incomer.budget.models.transaction.ExpenseModel;
-import com.incomer.budget.models.transaction.IncomeModel;
-import com.incomer.budget.models.transaction.Transaction;
-import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
 import com.incomer.budget.services.category.CategorizationService;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -34,8 +28,8 @@ public class ImportServiceImpl implements ImportService {
         this.categorizationService = categorizationService;
     }
     @Override
-    public List<TransactionResponseDto> parseCsv(MultipartFile file, Long id) throws IOException {
-        List<TransactionResponseDto> transactions = new ArrayList<>();
+    public List<CsvTransactionDto> parseCsv(MultipartFile file, Long id) throws IOException {
+        List<CsvTransactionDto> transactions = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
             // Skip metadata row manually
@@ -67,8 +61,11 @@ public class ImportServiceImpl implements ImportService {
                     .setHeader(headers)
                     .build();
 
+            List<CategoryRule> userRules = categorizationService.getAllRules(id);
+
             try (CSVParser parser = new CSVParser(reader, format)) {
                 for (CSVRecord record : parser) {
+
                     // Just for SEB for now
                     String dateStr = record.get("DATA");
                     String rawAmount = record.get("SUMA");
@@ -83,17 +80,34 @@ public class ImportServiceImpl implements ImportService {
                             ? rawDescription.split(",")[0].trim()
                             : (merchant != null ? merchant : "Imported Transaction");
 
-                    String rawCategory;
-                    if (type.equals("expense")) {
-                        rawCategory = categorizationService.determineCategory(id, merchant, "MISCELLANEOUS");
-                    } else {
-                        rawCategory = categorizationService.determineCategory(id, merchant, "OTHER");
-                    }
+                    String effectiveMerchant = (merchant != null && !merchant.isBlank()) ? merchant : displayDescription;
+                    String rawCategory = determineCategoryInMemory(userRules, effectiveMerchant, type);
+                    boolean isUncategorized = "MISCELLANEOUS".equals(rawCategory) || "OTHER".equals(rawCategory);
+
                     TransactionResponseDto t = new TransactionResponseDto(0L, id, type, amount, rawCategory, displayDescription, date); // 0 is just a placeholder, doesnt mean anything
-                    transactions.add(t);
+                    CsvTransactionDto ct = new CsvTransactionDto(t, isUncategorized, effectiveMerchant);
+                    transactions.add(ct);
                 }
             }
         }
         return transactions;
+    }
+
+    private String determineCategoryInMemory(List<CategoryRule> rules, String targetText, String type) {
+        if (targetText == null || targetText.isBlank()) {
+            return "expense".equalsIgnoreCase(type) ? "MISCELLANEOUS" : "OTHER";
+        }
+
+        String textToSearch = targetText.toLowerCase();
+
+        for (CategoryRule rule : rules) {
+            if (rule.getCompiledPattern() != null && rule.getCompiledPattern().matcher(textToSearch).find()) {
+                if (rule.getType().equals(type)) {
+                    return rule.getCategory();
+                }
+            }
+        }
+
+        return "expense".equalsIgnoreCase(type) ? "MISCELLANEOUS" : "OTHER";
     }
 }

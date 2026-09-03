@@ -5,5 +5,5 @@ import com.incomer.budget.models.transaction.IncomeModel;
 import java.util.List;
 
 public interface IncomeRepository extends JpaRepository<IncomeModel, Long> {
-    List<IncomeModel> findByAccountId(Long accountId);
+    List<IncomeModel> findByUserId(Long userId);
 }

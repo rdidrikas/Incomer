@@ -11,3 +11,10 @@
 - Enter the password
 - USE mydatabase
 - You're in!
+
+### Delete all rows in transactions
+```sql
+use main;
+delete from expense_model;
+delete from income_model;
+```

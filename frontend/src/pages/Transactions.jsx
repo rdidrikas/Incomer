@@ -13,7 +13,7 @@ const Transactions = () => {
             try {
                 // Assuming you create a new endpoint or reuse the existing one without date filters
                 const response = await axios.get('/api/transaction/getTransactions', {
-                    params: { accountId: userId }
+                    params: { userId: userId }
                 });
                 setTransactions(response.data);
             } catch (error) {

@@ -3,13 +3,13 @@ package com.incomer.budget.services.category;
 import com.incomer.budget.models.CategoryRule;
 import com.incomer.budget.models.CategoryRuleDto;
 import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class CategorizationServiceImpl implements CategorizationService {
 

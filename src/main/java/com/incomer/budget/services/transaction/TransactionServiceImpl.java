@@ -6,7 +6,6 @@ import com.incomer.budget.enums.IncomeCategories;
 import com.incomer.budget.exceptions.AppException;
 import com.incomer.budget.models.transaction.ExpenseModel;
 import com.incomer.budget.models.transaction.IncomeModel;
-import com.incomer.budget.models.transaction.Transaction;
 import com.incomer.budget.repositories.transactions.ExpenseRepository;
 import com.incomer.budget.repositories.transactions.IncomeRepository;
 

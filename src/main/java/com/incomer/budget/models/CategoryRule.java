@@ -3,6 +3,8 @@ package com.incomer.budget.models;
 import jakarta.persistence.*;
 import lombok.Setter;
 
+import java.util.regex.Pattern;
+
 @Entity
 public class CategoryRule {
 
@@ -25,13 +27,16 @@ public class CategoryRule {
     @Column(nullable = false)
     private String type; // "expense" or "income"
 
+    @Transient
+    private Pattern compiledPattern;
+
     public CategoryRule() {
 
     }
 
     public CategoryRule(Long userId, String keyword, String category, String type) {
         this.userId = userId;
-        this.keyword = keyword.trim().toUpperCase();
+        this.setKeyword(keyword); // Uses setter to initialize the pattern
         this.category = category;
         this.type = type;
     }
@@ -42,5 +47,23 @@ public class CategoryRule {
     public String getCategory() { return category; }
     public String getType() { return type; }
 
-    public void setKeyword(String keyword) { this.keyword = keyword.trim().toUpperCase(); }
+    public void setKeyword(String keyword) {
+        this.keyword = keyword != null ? keyword.trim().toUpperCase() : "";
+        updatePattern();
+    }
+
+    // Lazy initialization for JPA/Hibernate instantiation
+    public Pattern getCompiledPattern() {
+        if (compiledPattern == null && keyword != null) {
+            updatePattern();
+        }
+        return compiledPattern;
+    }
+
+    private void updatePattern() {
+        if (keyword != null && !keyword.isEmpty()) {
+            String regex = "\\b" + Pattern.quote(this.keyword) + "\\b";
+            this.compiledPattern = Pattern.compile(regex);
+        }
+    }
 }

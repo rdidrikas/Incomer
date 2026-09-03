@@ -100,10 +100,14 @@ public class ImportServiceImpl implements ImportService {
 
         String textToSearch = targetText.toLowerCase();
 
-        return rules.stream()
-                .filter(rule -> rule.getKeyword() != null && textToSearch.contains(rule.getKeyword().toLowerCase()))
-                .map(CategoryRule::getCategory)
-                .findFirst()
-                .orElse("expense".equalsIgnoreCase(type) ? "MISCELLANEOUS" : "OTHER");
+        for (CategoryRule rule : rules) {
+            if (rule.getCompiledPattern() != null && rule.getCompiledPattern().matcher(textToSearch).find()) {
+                if (rule.getType().equals(type)) {
+                    return rule.getCategory();
+                }
+            }
+        }
+
+        return "expense".equalsIgnoreCase(type) ? "MISCELLANEOUS" : "OTHER";
     }
 }

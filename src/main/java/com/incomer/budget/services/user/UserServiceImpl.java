@@ -28,7 +28,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserModel registerUser(String username, String password, String email) {
-        System.out.println("Registering email: " + email); // debug
         if(userRepository.existsByEmail(email)){
             throw new AppException("User already exists with this email", HttpStatus.CONFLICT, 1006);
         }

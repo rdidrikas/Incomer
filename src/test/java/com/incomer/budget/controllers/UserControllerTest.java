@@ -3,9 +3,12 @@ package com.incomer.budget.controllers;
 import com.incomer.budget.models.user.UserModel;
 import com.incomer.budget.repositories.user.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@ExtendWith(OutputCaptureExtension.class)
 class UserControllerTest {
 
     private static final String EMAIL = "ona.testiene@example.com";
@@ -100,6 +104,19 @@ class UserControllerTest {
 
         // BCrypt ignores everything after 72 bytes, so without a length check this would log in
         expectIncorrectPassword(login(LONGEST_PASSWORD + "a"));
+    }
+
+    @Test
+    void registrationAndLoginDoNotLogCredentials(CapturedOutput output) throws Exception {
+        // The captured output also holds what earlier tests in this class printed
+        int start = output.getAll().length();
+
+        register(PASSWORD).andExpect(status().isCreated());
+        login(PASSWORD).andExpect(status().isOk());
+        login("kitas-zodis-2").andExpect(status().isUnauthorized());
+
+        assertThat(output.getAll().substring(start))
+                .doesNotContain(EMAIL, PASSWORD, "kitas-zodis-2", savedUser().getPassword());
     }
 
     @Test

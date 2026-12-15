@@ -107,7 +107,7 @@ const Home = () => {
             // Construct object with backend ID and parsed Date object
             const newTx = {
                 ...response.data,
-                date: new Date(response.data.date)
+                date: parseLocalDate(response.data.date)
             };
 
             setTransactions(prev => [...prev, newTx]);

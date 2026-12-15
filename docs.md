@@ -15,6 +15,5 @@ docker compose up -d
 | `1007` | `HttpStatus.BAD_REQUEST` | `400` | Validation | Password does not meet the requirements
 | `1008` | `HttpStatus.BAD_REQUEST` | `400` | Validation | @Valid validation error
 | `4041` | `HttpStatus.NOT_FOUND` | `404` | Lookup | User not found
-| `4042` | `HttpStatus.NOT_FOUND` | `404` | Lookup | Account not found
 | `4043` | `HttpStatus.NOT_FOUND` | `404` | Lookup | Income transaction not found
 | `4044` | `HttpStatus.NOT_FOUND` | `404`| Lookup | Expense transaction not found

@@ -93,7 +93,7 @@ const Home = () => {
 
         const payload = {
             id: 0, // Dummy ID to prevent backend mapping failures,
-            accountId: Number(userId),
+            userId: Number(userId),
             type: formData.type,
             amount: Number(formData.amount),
             category: formData.category,

@@ -13,7 +13,7 @@ const TransactionList = ({ transactions, limit = 10 }) => (
                     .sort((a, b) => b.date - a.date)
                     .slice(0, limit) // Limits to the 10 most recent transactions
                     .map((t) => (
-                        <div key={t.id} className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg transition-colors border border-transparent hover:border-slate-100">
+                        <div key={`${t.type}-${t.id}`} className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg transition-colors border border-transparent hover:border-slate-100">
                             <div className="flex items-center gap-3">
                                 <div className={`w-10 h-10 rounded-full flex items-center justify-center ${t.type === 'income' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}`}>
                                     {t.type === 'income' ? <TrendingUp size={16} /> : <TrendingDown size={16} />}

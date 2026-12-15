@@ -93,7 +93,7 @@ const Home = () => {
 
         const payload = {
             id: 0, // Dummy ID to prevent backend mapping failures,
-            accountId: Number(userId),
+            userId: Number(userId),
             type: formData.type,
             amount: Number(formData.amount),
             category: formData.category,
@@ -107,7 +107,7 @@ const Home = () => {
             // Construct object with backend ID and parsed Date object
             const newTx = {
                 ...response.data,
-                date: new Date(response.data.date)
+                date: parseLocalDate(response.data.date)
             };
 
             setTransactions(prev => [...prev, newTx]);

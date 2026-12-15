@@ -3,14 +3,12 @@ package com.incomer.budget.services.transaction;
 import com.incomer.budget.dto.transaction.CsvTransactionDto;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.IncomeCategories;
-import com.incomer.budget.exceptions.AppException;
 import com.incomer.budget.models.transaction.ExpenseModel;
 import com.incomer.budget.models.transaction.IncomeModel;
 import com.incomer.budget.repositories.transactions.ExpenseRepository;
 import com.incomer.budget.repositories.transactions.IncomeRepository;
 
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.incomer.budget.enums.ExpenseCategories;
@@ -91,32 +89,6 @@ public class TransactionServiceImpl implements TransactionService {
         } else {
             throw new IllegalArgumentException("Invalid transaction type: " + type);
         }
-    }
-
-    // the nullness of category and transaction id should be checked before, not here
-
-    @Override
-    public void changeIncomeCategory(Long transactionId, IncomeCategories newCategory) {
-        var income = incomeRepository.findById(transactionId)
-            .orElseThrow(() -> new AppException(
-                "Income transaction with ID: " + transactionId + " not found",
-                HttpStatus.NOT_FOUND,
-                4043
-            ));
-        income.setCategory(newCategory);
-        incomeRepository.save(income);
-    }
-
-    @Override
-    public void changeExpenseCategory(Long transactionId, ExpenseCategories newCategory) {
-        var expense = expenseRepository.findById(transactionId)
-            .orElseThrow(() -> new AppException(
-                "Expense transaction with ID: " + transactionId + " not found",
-                HttpStatus.NOT_FOUND,
-                4044
-            ));
-        expense.setCategory(newCategory);
-        expenseRepository.save(expense);
     }
 
     @Override

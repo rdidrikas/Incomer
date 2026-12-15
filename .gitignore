@@ -341,3 +341,7 @@ buck-out/
 # Ignore all local history of files
 .history
 .ionide
+
+### Claude Code ###
+.claude/settings.local.json
+.claude/worktrees/

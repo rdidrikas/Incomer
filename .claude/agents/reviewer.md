@@ -20,7 +20,7 @@ Never change code, commit, switch branches, push, or post to GitHub. Use Bash on
    - Would the new tests fail without the change?
    - Do the frontend and backend still agree on request and response shapes?
    - Is it readable, within scope, and consistent with `CLAUDE.md`?
-   - Do the branch name and every commit follow `CONTRIBUTING.md` and reference the right issue? Check with `git log origin/main..<branch>`.
+   - Do the branch name and every commit follow `CONTRIBUTING.md`, reference the right issue, and contain no AI attribution? Check with `git log origin/main..<branch>`.
 
 Report only problems that this branch introduces or that stop it from meeting the issue. List serious older problems separately as candidates for new issues. Leave out personal style preferences.
 

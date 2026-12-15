@@ -1,8 +1,7 @@
 package com.incomer.budget.controllers;
 
 import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
-import com.incomer.budget.repositories.transactions.ExpenseRepository;
-import com.incomer.budget.repositories.transactions.IncomeRepository;
+import com.incomer.budget.repositories.transactions.TransactionRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -47,16 +46,12 @@ class CsvCategoryRuleIntegrationTest {
     private CategoryRuleRepository ruleRepository;
 
     @Autowired
-    private ExpenseRepository expenseRepository;
-
-    @Autowired
-    private IncomeRepository incomeRepository;
+    private TransactionRepository transactionRepository;
 
     @AfterEach
     void deleteTestData() {
         ruleRepository.deleteAll(ruleRepository.findByUserId(USER_ID));
-        expenseRepository.deleteAll(expenseRepository.findByUserId(USER_ID));
-        incomeRepository.deleteAll(incomeRepository.findByUserId(USER_ID));
+        transactionRepository.deleteAll(transactionRepository.findByUserIdOrderByDateDescIdAsc(USER_ID));
     }
 
     @Test

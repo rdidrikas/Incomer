@@ -42,8 +42,8 @@ public class TransactionController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteTransaction(@PathVariable Long id, @RequestParam String dbType) {
-        transactionService.deleteTransaction(id, dbType);
+    public ResponseEntity<String> deleteTransaction(@PathVariable Long id) {
+        transactionService.deleteTransaction(id);
         return ResponseEntity.ok("Transaction deleted successfully");
     }
 

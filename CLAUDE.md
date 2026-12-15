@@ -33,7 +33,7 @@ Backend, under `src/main/java/com/incomer/budget/`:
 - `controllers/`: REST endpoints under `/api/user`, `/api/transaction`, `/api/categories`
 - `services/<area>/`: an interface plus an `Impl` class (user, transaction, category)
 - `repositories/`: Spring Data JPA interfaces
-- `models/`: JPA entities. `IncomeModel` and `ExpenseModel` are separate tables that share the `Transaction` base class.
+- `models/`: JPA entities. `Transaction` holds both income and expenses in the `transactions` table, told apart by `TransactionType`.
 - `dto/`: request and response records
 - `exceptions/`: `AppException` and the global `AppExceptionHandler`
 - `security/`, `config/`: Spring Security and CORS

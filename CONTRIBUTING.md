@@ -62,5 +62,6 @@ docs: explain how to run the backend tests (#51)
 - Say what changed, why, and how you checked it. Add a screenshot for visible UI changes.
 - Before opening it, run the backend tests and the frontend compile check listed in `CLAUDE.md`, for whichever side you changed.
 - Merge with a merge commit, so that the individual commits stay in the history. Only the repo owner merges or approves a merge.
+- The CI steps run automatically and need to pass before merging
 
 History from before this file does not follow these rules, and does not need to be rewritten.

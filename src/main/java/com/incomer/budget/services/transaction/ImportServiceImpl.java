@@ -14,7 +14,9 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -81,8 +83,10 @@ public class ImportServiceImpl implements ImportService {
                             : (merchant != null ? merchant : "Imported Transaction");
 
                     String effectiveMerchant = (merchant != null && !merchant.isBlank()) ? merchant : displayDescription;
-                    String rawCategory = determineCategoryInMemory(userRules, effectiveMerchant, type);
-                    boolean isUncategorized = "MISCELLANEOUS".equals(rawCategory) || "OTHER".equals(rawCategory);
+                    Optional<CategoryRule> matchingRule = findMatchingRule(userRules, effectiveMerchant, type);
+                    String defaultCategory = "expense".equals(type) ? "MISCELLANEOUS" : "OTHER";
+                    String rawCategory = matchingRule.map(CategoryRule::getCategory).orElse(defaultCategory);
+                    boolean isUncategorized = matchingRule.isEmpty();
 
                     TransactionResponseDto t = new TransactionResponseDto(0L, id, type, amount, rawCategory, displayDescription, date); // 0 is just a placeholder, doesnt mean anything
                     CsvTransactionDto ct = new CsvTransactionDto(t, isUncategorized, effectiveMerchant);
@@ -93,21 +97,12 @@ public class ImportServiceImpl implements ImportService {
         return transactions;
     }
 
-    private String determineCategoryInMemory(List<CategoryRule> rules, String targetText, String type) {
-        if (targetText == null || targetText.isBlank()) {
-            return "expense".equalsIgnoreCase(type) ? "MISCELLANEOUS" : "OTHER";
-        }
-
-        String textToSearch = targetText.toLowerCase();
-
-        for (CategoryRule rule : rules) {
-            if (rule.getCompiledPattern() != null && rule.getCompiledPattern().matcher(textToSearch).find()) {
-                if (rule.getType().equals(type)) {
-                    return rule.getCategory();
-                }
-            }
-        }
-
-        return "expense".equalsIgnoreCase(type) ? "MISCELLANEOUS" : "OTHER";
+    // The longest matching keyword wins because it is the most specific, then the newest rule
+    private Optional<CategoryRule> findMatchingRule(List<CategoryRule> rules, String targetText, String type) {
+        return rules.stream()
+                .filter(rule -> rule.getType().equalsIgnoreCase(type))
+                .filter(rule -> rule.getCompiledPattern() != null && rule.getCompiledPattern().matcher(targetText).find())
+                .max(Comparator.comparingInt((CategoryRule rule) -> rule.getKeyword().length())
+                        .thenComparing(CategoryRule::getId));
     }
 }

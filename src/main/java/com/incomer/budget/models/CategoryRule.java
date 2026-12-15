@@ -25,7 +25,7 @@ public class CategoryRule {
 
     @Setter
     @Column(nullable = false)
-    private String type; // "expense" or "income"
+    private String type; // "expense" or "income", in any letter case
 
     @Transient
     private Pattern compiledPattern;
@@ -62,8 +62,9 @@ public class CategoryRule {
 
     private void updatePattern() {
         if (keyword != null && !keyword.isEmpty()) {
-            String regex = "\\b" + Pattern.quote(this.keyword) + "\\b";
-            this.compiledPattern = Pattern.compile(regex);
+            // Not \b: it fails next to letters like Š and at keywords that start or end with punctuation
+            String regex = "(?<![\\p{L}\\p{N}])" + Pattern.quote(this.keyword) + "(?![\\p{L}\\p{N}])";
+            this.compiledPattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
         }
     }
 }

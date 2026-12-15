@@ -15,7 +15,9 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.nio.charset.StandardCharsets;
 
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -87,16 +89,50 @@ class CsvCategoryRuleIntegrationTest {
                 .andExpect(jsonPath("$[0].isUncategorized").value(false));
     }
 
+    @Test
+    void oneShortenedKeywordCoversEveryBranchOfAMerchant() throws Exception {
+        String csv = """
+                Sąskaitos išrašas
+                DATA;SUMA;MOKĖTOJO ARBA GAVĖJO PAVADINIMAS;MOKĖJIMO PASKIRTIS;DEBETAS/KREDITAS;
+                2025-01-15;12,50;IKI VILNIUS;Testinis pirkinys;D;
+                2025-01-16;8,20;IKI KAUNAS;Testinis pirkinys;D;
+                """;
+        saveRule("IKI", "GROCERIES", "EXPENSE");
+
+        sendCsv("/api/transaction/previewCsv", csv)
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[*].trDto.category", everyItem(is("GROCERIES"))))
+                .andExpect(jsonPath("$[*].isUncategorized", everyItem(is(false))));
+    }
+
+    @Test
+    void importsWithTheDefaultCategoryWhenNoRuleWasSaved() throws Exception {
+        sendCsv("/api/transaction/uploadCsv");
+
+        mockMvc.perform(get("/api/transaction/getTransactions").param("userId", String.valueOf(USER_ID)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].category").value("MISCELLANEOUS"));
+    }
+
     private void saveRule(String category, String type) throws Exception {
+        saveRule("Šakotis", category, type);
+    }
+
+    private void saveRule(String keyword, String category, String type) throws Exception {
         String body = """
-                [{"userId": %d, "keyword": "Šakotis", "category": "%s", "type": "%s"}]
-                """.formatted(USER_ID, category, type);
+                [{"userId": %d, "keyword": "%s", "category": "%s", "type": "%s"}]
+                """.formatted(USER_ID, keyword, category, type);
         mockMvc.perform(post("/api/categories/rules/batch").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk());
     }
 
     private ResultActions sendCsv(String url) throws Exception {
-        MockMultipartFile file = new MockMultipartFile("file", "seb.csv", "text/csv", CSV.getBytes(StandardCharsets.UTF_8));
+        return sendCsv(url, CSV);
+    }
+
+    private ResultActions sendCsv(String url, String csv) throws Exception {
+        MockMultipartFile file = new MockMultipartFile("file", "seb.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8));
         return mockMvc.perform(multipart(url).file(file).param("userId", String.valueOf(USER_ID)))
                 .andExpect(status().isOk());
     }

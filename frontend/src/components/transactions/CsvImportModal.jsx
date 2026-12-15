@@ -66,13 +66,12 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
 
                     // Determine transaction type (EXPENSE or INCOME)
                     const rawType = (txDto.type || 'EXPENSE').toUpperCase();
-                    const isExpense = rawType === 'EXPENSE';
 
                     if (!initialRules[merchantName]) {
                         initialRules[merchantName] = {
                             keyword: merchantName,
                             type: rawType, // FIXED: Store required type ('EXPENSE' or 'INCOME')
-                            category: isExpense ? 'MISCELLANEOUS' : 'OTHER'
+                            category: 'NONE' // Only merchants the user picks a category for get a rule
                         };
                     }
                 });
@@ -222,7 +221,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                     ) : (
                         <div className="space-y-4">
                             <p className="text-xs text-slate-500">
-                                The following merchants didn't match existing rules. Edit the keyword to match future transactions, or select <strong>-- Do Not Categorize --</strong> to skip:
+                                These merchants didn't match existing rules. Choose a category to save a rule, and shorten the keyword to match similar merchants. Any left on <strong>-- Do Not Categorize --</strong> are imported as MISCELLANEOUS or OTHER, and you'll be asked again next time.
                             </p>
 
                             <div className="space-y-3">

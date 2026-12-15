@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Slf4j
 @Service
@@ -20,36 +21,21 @@ public class CategorizationServiceImpl implements CategorizationService {
     }
 
     @Override
-    public String determineCategory(Long userId, String bankDescription, String defaultCategory) {
-        if (bankDescription == null || bankDescription.isBlank()) return defaultCategory;
+    public void createOrUpdateRule(Long userId, String rawKeyword, String assignedCategory, String type) {
+        String cleanKeyword = rawKeyword.trim().toUpperCase(Locale.ROOT);
 
-        // Fetch user rules in 1 DB query
-        List<CategoryRule> rules = ruleRepository.findByUserId(userId);
-        String upperDescription = bankDescription.toUpperCase();
+        // Compared again here because the database may treat S and Š as the same letter
+        List<CategoryRule> existingRules = ruleRepository.findByUserIdAndKeywordIgnoreCase(userId, cleanKeyword).stream()
+                .filter(rule -> rule.getKeyword().equalsIgnoreCase(cleanKeyword))
+                .filter(rule -> rule.getType().equalsIgnoreCase(type))
+                .toList();
 
-        // Loop through rules to find a keyword substring match
-        for (CategoryRule rule : rules) {
-            if (upperDescription.contains(rule.getKeyword().toUpperCase())) {
-                return rule.getCategory();
-            }
-        }
-
-        return defaultCategory.toUpperCase();
-    }
-
-    @Override
-    public void createRuleIfNotExist(Long userId, String rawKeyword, String assignedCategory, String type) {
-        String cleanKeyword = rawKeyword.trim();
-
-        boolean exists = ruleRepository.existsByUserIdAndKeywordIgnoreCase(userId, cleanKeyword);
-        if (!exists) {
-            CategoryRule rule = new CategoryRule();
-            rule.setUserId(userId);
-            rule.setKeyword(cleanKeyword.toUpperCase());
-            rule.setCategory(assignedCategory);
-            rule.setType(type);
-
-            ruleRepository.save(rule);
+        if (existingRules.isEmpty()) {
+            ruleRepository.save(new CategoryRule(userId, cleanKeyword, assignedCategory, type));
+        } else {
+            // Update every duplicate, so that none of them keeps the old category
+            existingRules.forEach(rule -> rule.setCategory(assignedCategory));
+            ruleRepository.saveAll(existingRules);
         }
     }
 
@@ -60,7 +46,7 @@ public class CategorizationServiceImpl implements CategorizationService {
             return;
         }
         for (CategoryRuleDto dto : dtos) {
-            createRuleIfNotExist(dto.getUserId(), dto.getKeyword(), dto.getCategory(), dto.getType());
+            createOrUpdateRule(dto.getUserId(), dto.getKeyword(), dto.getCategory(), dto.getType());
         }
     }
 

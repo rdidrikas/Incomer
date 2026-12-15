@@ -66,19 +66,19 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
 
                     // Determine transaction type (EXPENSE or INCOME)
                     const rawType = (txDto.type || 'EXPENSE').toUpperCase();
-                    const isExpense = rawType === 'EXPENSE';
 
                     if (!initialRules[merchantName]) {
                         initialRules[merchantName] = {
                             keyword: merchantName,
                             type: rawType, // FIXED: Store required type ('EXPENSE' or 'INCOME')
-                            category: isExpense ? 'MISCELLANEOUS' : 'OTHER'
+                            category: 'NONE' // Only merchants the user picks a category for get a rule
                         };
                     }
                 });
 
                 setRuleMappings(initialRules);
                 setStep('MAP_RULES');
+                setIsProcessing(false);
 
             } else {
                 await executeFullImport();
@@ -87,7 +87,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         } catch (error) {
             setStatus('error');
             setMessage(error.response?.data?.message || 'Failed to analyze CSV file.');
-        } finally {
             setIsProcessing(false);
         }
     };
@@ -145,6 +144,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
 
         if (onImportSuccess) onImportSuccess();
 
+        // isProcessing stays true until the reset, so the window cannot be closed or used before this runs
         setTimeout(() => {
             handleResetAndClose();
         }, 1500);
@@ -153,6 +153,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
     const handleResetAndClose = () => {
         setFile(null);
         setStep('UPLOAD');
+        setIsProcessing(false);
         setStatus(null);
         setMessage('');
         setRuleMappings({});
@@ -167,7 +168,11 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                     <h3 className="font-bold text-slate-800">
                         {step === 'UPLOAD' ? 'Import Bank Statement' : 'Create Category Rules'}
                     </h3>
-                    <button onClick={handleResetAndClose} className="text-slate-400 hover:text-slate-600">
+                    <button
+                        onClick={handleResetAndClose}
+                        className="text-slate-400 hover:text-slate-600 disabled:opacity-40"
+                        disabled={isProcessing}
+                    >
                         <X size={18} />
                     </button>
                 </div>
@@ -222,7 +227,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                     ) : (
                         <div className="space-y-4">
                             <p className="text-xs text-slate-500">
-                                The following merchants didn't match existing rules. Edit the keyword to match future transactions, or select <strong>-- Do Not Categorize --</strong> to skip:
+                                These merchants didn't match existing rules. Choose a category to save a rule, and shorten the keyword to match similar merchants. Any left on <strong>-- Do Not Categorize --</strong> are imported as MISCELLANEOUS or OTHER, and you'll be asked again next time.
                             </p>
 
                             <div className="space-y-3">

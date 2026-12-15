@@ -3,6 +3,7 @@ package com.incomer.budget.models;
 import jakarta.persistence.*;
 import lombok.Setter;
 
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 @Entity
@@ -25,7 +26,7 @@ public class CategoryRule {
 
     @Setter
     @Column(nullable = false)
-    private String type; // "expense" or "income"
+    private String type; // "expense" or "income", in any letter case
 
     @Transient
     private Pattern compiledPattern;
@@ -48,7 +49,7 @@ public class CategoryRule {
     public String getType() { return type; }
 
     public void setKeyword(String keyword) {
-        this.keyword = keyword != null ? keyword.trim().toUpperCase() : "";
+        this.keyword = keyword != null ? keyword.trim().toUpperCase(Locale.ROOT) : "";
         updatePattern();
     }
 
@@ -62,8 +63,9 @@ public class CategoryRule {
 
     private void updatePattern() {
         if (keyword != null && !keyword.isEmpty()) {
-            String regex = "\\b" + Pattern.quote(this.keyword) + "\\b";
-            this.compiledPattern = Pattern.compile(regex);
+            // Not \b: it fails next to letters like Š and at keywords that start or end with punctuation
+            String regex = "(?<![\\p{L}\\p{N}])" + Pattern.quote(this.keyword) + "(?![\\p{L}\\p{N}])";
+            this.compiledPattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
         }
     }
 }

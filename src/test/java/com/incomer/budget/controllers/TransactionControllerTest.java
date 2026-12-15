@@ -1,11 +1,14 @@
 package com.incomer.budget.controllers;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -36,7 +39,33 @@ class TransactionControllerTest {
         addAndExpectSaved("expense", "25.99", "GROCERIES", "", "2026-03-31");
     }
 
-    private void addAndExpectSaved(String type, String amount, String category, String description, String date) throws Exception {
+    @ParameterizedTest
+    @CsvSource({"Income, gift, income, GIFT", "EXPENSE, Going_Out, expense, GOING_OUT"})
+    void addTransactionAcceptsAnyLetterCase(String type, String category, String savedType, String savedCategory) throws Exception {
+        add(type, "10.00", category, "", "2026-03-01")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.type").value(savedType))
+                .andExpect(jsonPath("$.category").value(savedCategory));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "expnse,  GROCERIES, 4001",
+            "expnse,  MAIN_JOB,  4001", // Used to be saved as income
+            "income,  GROCERIES, 4002",
+            "expense, MAIN_JOB,  4002",
+            "expense, GROCERY,   4002",
+    })
+    void addTransactionRejectsAnUnknownTypeOrCategory(String type, String category, int errorCode) throws Exception {
+        add(type, "10.00", category, "", "2026-03-01")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(errorCode));
+
+        mockMvc.perform(get("/api/transaction/getTransactions").param("userId", "42"))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    private ResultActions add(String type, String amount, String category, String description, String date) throws Exception {
         String payload = """
                 {
                   "id": 0,
@@ -49,9 +78,13 @@ class TransactionControllerTest {
                 }
                 """.formatted(type, amount, category, description, date);
 
-        mockMvc.perform(post("/api/transaction/addTransaction")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
+        return mockMvc.perform(post("/api/transaction/addTransaction")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(payload));
+    }
+
+    private void addAndExpectSaved(String type, String amount, String category, String description, String date) throws Exception {
+        add(type, amount, category, description, date)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.userId").value(42))

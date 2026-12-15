@@ -5,6 +5,8 @@ import com.incomer.budget.repositories.transactions.ExpenseRepository;
 import com.incomer.budget.repositories.transactions.IncomeRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +17,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import java.nio.charset.StandardCharsets;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -113,6 +116,35 @@ class CsvCategoryRuleIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].category").value("MISCELLANEOUS"));
+    }
+
+    @Test
+    void ruleTypeAndCategoryAreAcceptedInAnyLetterCase() throws Exception {
+        saveRule("groceries", "Expense");
+
+        sendCsv("/api/transaction/previewCsv")
+                .andExpect(jsonPath("$[0].trDto.category").value("GROCERIES"))
+                .andExpect(jsonPath("$[0].isUncategorized").value(false));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "expnse,  GROCERIES, 4001",
+            "INCOME,  GROCERIES, 4002",
+            "EXPENSE, GIFT,      4002",
+            "EXPENSE, GROCERY,   4002",
+    })
+    void rejectsTheWholeBatchWhenOneRuleHasAnUnknownTypeOrCategory(String type, String category, int errorCode) throws Exception {
+        String body = """
+                [{"userId": %1$d, "keyword": "IKI", "category": "GROCERIES", "type": "EXPENSE"},
+                 {"userId": %1$d, "keyword": "PAVYZDYS", "category": "%2$s", "type": "%3$s"}]
+                """.formatted(USER_ID, category, type);
+
+        mockMvc.perform(post("/api/categories/rules/batch").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(errorCode));
+
+        assertThat(ruleRepository.findByUserId(USER_ID)).isEmpty();
     }
 
     private void saveRule(String category, String type) throws Exception {

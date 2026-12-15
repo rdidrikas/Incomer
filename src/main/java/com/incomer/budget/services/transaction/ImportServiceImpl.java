@@ -2,6 +2,9 @@ package com.incomer.budget.services.transaction;
 
 import com.incomer.budget.dto.transaction.CsvTransactionDto;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
+import com.incomer.budget.enums.ExpenseCategories;
+import com.incomer.budget.enums.IncomeCategories;
+import com.incomer.budget.enums.TransactionType;
 import com.incomer.budget.models.CategoryRule;
 import com.incomer.budget.services.category.CategorizationService;
 import org.springframework.stereotype.Service;
@@ -76,7 +79,7 @@ public class ImportServiceImpl implements ImportService {
                     String flowType = record.get("DEBETAS/KREDITAS");
 
                     BigDecimal amount = new BigDecimal(rawAmount.replace(",", "."));
-                    String type = "D".equalsIgnoreCase(flowType) ? "expense" : "income";
+                    TransactionType type = "D".equalsIgnoreCase(flowType) ? TransactionType.EXPENSE : TransactionType.INCOME;
                     LocalDate date = LocalDate.parse(dateStr);
                     String displayDescription = (rawDescription != null && !rawDescription.isBlank())
                             ? rawDescription.split(",")[0].trim()
@@ -84,11 +87,11 @@ public class ImportServiceImpl implements ImportService {
 
                     String effectiveMerchant = (merchant != null && !merchant.isBlank()) ? merchant : displayDescription;
                     Optional<CategoryRule> matchingRule = findMatchingRule(userRules, effectiveMerchant, type);
-                    String defaultCategory = "expense".equals(type) ? "MISCELLANEOUS" : "OTHER";
+                    String defaultCategory = type == TransactionType.EXPENSE ? ExpenseCategories.MISCELLANEOUS.name() : IncomeCategories.OTHER.name();
                     String rawCategory = matchingRule.map(CategoryRule::getCategory).orElse(defaultCategory);
                     boolean isUncategorized = matchingRule.isEmpty();
 
-                    TransactionResponseDto t = new TransactionResponseDto(0L, id, type, amount, rawCategory, displayDescription, date); // 0 is just a placeholder, doesnt mean anything
+                    TransactionResponseDto t = new TransactionResponseDto(0L, id, type.lowercaseName(), amount, rawCategory, displayDescription, date); // 0 is just a placeholder, doesnt mean anything
                     CsvTransactionDto ct = new CsvTransactionDto(t, isUncategorized, effectiveMerchant);
                     transactions.add(ct);
                 }
@@ -98,9 +101,9 @@ public class ImportServiceImpl implements ImportService {
     }
 
     // The longest matching keyword wins because it is the most specific, then the newest rule
-    private Optional<CategoryRule> findMatchingRule(List<CategoryRule> rules, String targetText, String type) {
+    private Optional<CategoryRule> findMatchingRule(List<CategoryRule> rules, String targetText, TransactionType type) {
         return rules.stream()
-                .filter(rule -> rule.getType().equalsIgnoreCase(type))
+                .filter(rule -> rule.getType() == type)
                 .filter(rule -> rule.getCompiledPattern() != null && rule.getCompiledPattern().matcher(targetText).find())
                 .max(Comparator.comparingInt((CategoryRule rule) -> rule.getKeyword().length())
                         .thenComparing(CategoryRule::getId));

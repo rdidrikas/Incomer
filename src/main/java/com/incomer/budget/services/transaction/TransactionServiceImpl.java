@@ -3,6 +3,7 @@ package com.incomer.budget.services.transaction;
 import com.incomer.budget.dto.transaction.CsvTransactionDto;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
 import com.incomer.budget.enums.IncomeCategories;
+import com.incomer.budget.enums.TransactionType;
 import com.incomer.budget.models.transaction.ExpenseModel;
 import com.incomer.budget.models.transaction.IncomeModel;
 import com.incomer.budget.repositories.transactions.ExpenseRepository;
@@ -36,8 +37,11 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public TransactionResponseDto addTransaction(TransactionResponseDto transactionResponseDto) {
-        if("expense".equalsIgnoreCase(transactionResponseDto.type())) {
-            ExpenseCategories category = ExpenseCategories.valueOf(transactionResponseDto.category().toUpperCase());
+        TransactionType type = TransactionType.parse(transactionResponseDto.type());
+        String categoryName = type.parseCategory(transactionResponseDto.category());
+
+        if (type == TransactionType.EXPENSE) {
+            ExpenseCategories category = ExpenseCategories.valueOf(categoryName);
             ExpenseModel eModel = new ExpenseModel(
                     transactionResponseDto.userId(),
                     transactionResponseDto.amount(),
@@ -47,12 +51,12 @@ public class TransactionServiceImpl implements TransactionService {
             );
             ExpenseModel saved = expenseRepository.save(eModel);
             return new TransactionResponseDto(
-                    saved.getId(), saved.getUserId(), "expense",
+                    saved.getId(), saved.getUserId(), type.lowercaseName(),
                     saved.getAmount(), saved.getCategory().name(),
                     saved.getDescription(), saved.getDate()
             );
         } else {
-            IncomeCategories category = IncomeCategories.valueOf(transactionResponseDto.category().toUpperCase());
+            IncomeCategories category = IncomeCategories.valueOf(categoryName);
             IncomeModel iModel = new IncomeModel(
                     transactionResponseDto.userId(),
                     transactionResponseDto.amount(),
@@ -62,7 +66,7 @@ public class TransactionServiceImpl implements TransactionService {
             );
             IncomeModel saved = incomeRepository.save(iModel);
             return new TransactionResponseDto(
-                    saved.getId(), saved.getUserId(), "income",
+                    saved.getId(), saved.getUserId(), type.lowercaseName(),
                     saved.getAmount(), saved.getCategory().name(),
                     saved.getDescription(), saved.getDate()
             );
@@ -72,22 +76,15 @@ public class TransactionServiceImpl implements TransactionService {
     @Transactional
     @Override
     public void deleteTransaction(Long transactionId, String type) {
-        if (type == null) {
-            throw new IllegalArgumentException("Transaction type cannot be null");
-        }
-
-        if ("income".equalsIgnoreCase(type)) {
+        if (TransactionType.parse(type) == TransactionType.INCOME) {
             IncomeModel income = incomeRepository.findById(transactionId)
                     .orElseThrow(() -> new EntityNotFoundException("Income transaction not found with id: " + transactionId));
             incomeRepository.delete(income);
 
-        } else if ("expense".equalsIgnoreCase(type)) {
+        } else {
             ExpenseModel expense = expenseRepository.findById(transactionId)
                     .orElseThrow(() -> new EntityNotFoundException("Expense transaction not found with id: " + transactionId));
             expenseRepository.delete(expense);
-
-        } else {
-            throw new IllegalArgumentException("Invalid transaction type: " + type);
         }
     }
 

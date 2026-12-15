@@ -3,6 +3,7 @@ package com.incomer.budget.models;
 import jakarta.persistence.*;
 import lombok.Setter;
 
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 @Entity
@@ -48,7 +49,7 @@ public class CategoryRule {
     public String getType() { return type; }
 
     public void setKeyword(String keyword) {
-        this.keyword = keyword != null ? keyword.trim().toUpperCase() : "";
+        this.keyword = keyword != null ? keyword.trim().toUpperCase(Locale.ROOT) : "";
         updatePattern();
     }
 

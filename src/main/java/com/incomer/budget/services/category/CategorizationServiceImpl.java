@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Slf4j
 @Service
@@ -21,7 +22,7 @@ public class CategorizationServiceImpl implements CategorizationService {
 
     @Override
     public void createOrUpdateRule(Long userId, String rawKeyword, String assignedCategory, String type) {
-        String cleanKeyword = rawKeyword.trim().toUpperCase();
+        String cleanKeyword = rawKeyword.trim().toUpperCase(Locale.ROOT);
 
         // Compared again here because the database may treat S and Š as the same letter
         List<CategoryRule> existingRules = ruleRepository.findByUserIdAndKeywordIgnoreCase(userId, cleanKeyword).stream()

@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -84,6 +85,22 @@ class CategorizationServiceImplTest {
 
         assertThat(withoutAccent.getCategory()).isEqualTo("TRAVEL");
         assertCreated("ŠIAULIAI", "GROCERIES", "EXPENSE");
+    }
+
+    @Test
+    void savesTheSameKeywordWhateverTheServerLanguage() {
+        Locale serverLocale = Locale.getDefault();
+        // Turkish uppercases i to İ
+        Locale.setDefault(Locale.forLanguageTag("tr"));
+        try {
+            storedRules("IKI");
+
+            saveRule("iki", "GROCERIES", "EXPENSE");
+
+            assertCreated("IKI", "GROCERIES", "EXPENSE");
+        } finally {
+            Locale.setDefault(serverLocale);
+        }
     }
 
     private void storedRules(String searchedKeyword, CategoryRule... rules) {

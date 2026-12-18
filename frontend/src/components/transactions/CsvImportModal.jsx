@@ -1,19 +1,10 @@
 import React, { useState, useRef } from 'react';
 import { previewCsv, uploadCsv, saveCategoryRules } from '../../api';
 import { Upload, FileText, X, CheckCircle2, AlertCircle, Tag } from 'lucide-react';
-
-const EXPENSE_CATEGORIES = [
-    "GROCERIES", "UTILITIES", "ENTERTAINMENT", "TRANSPORTATION",
-    "HEALTHCARE", "EDUCATION", "GOING_OUT", "TRAVEL",
-    "PERSONAL_CARE", "MISCELLANEOUS"
-];
-
-const INCOME_CATEGORIES = [
-    "MAIN_JOB", "SECONDARY_JOB", "DIVIDENDS",
-    "GIFT", "MISC_JOB", "OTHER"
-];
+import { useCategories } from '../../hooks/useCategories';
 
 const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
+    const categories = useCategories();
     const fileInputRef = useRef(null);
     const [file, setFile] = useState(null);
     const [step, setStep] = useState('UPLOAD'); // 'UPLOAD' | 'MAP_RULES'
@@ -224,9 +215,22 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                                 These merchants didn't match existing rules. Choose a category to save a rule, and shorten the keyword to match similar merchants. Any left on <strong>-- Do Not Categorize --</strong> are imported as MISCELLANEOUS or OTHER, and you'll be asked again next time.
                             </p>
 
+                            {categories.status === 'loading' && (
+                                <p className="text-sm text-slate-500">Loading categories...</p>
+                            )}
+                            {categories.status === 'error' && (
+                                <div role="alert" className="flex items-center gap-2 p-3 bg-rose-50 text-rose-700 text-sm rounded-lg border border-rose-200">
+                                    <AlertCircle size={18} className="flex-shrink-0" />
+                                    <span className="flex-1">Could not load categories.</span>
+                                    <button type="button" onClick={categories.retry} className="font-semibold hover:underline">
+                                        Try again
+                                    </button>
+                                </div>
+                            )}
+
                             <div className="space-y-3">
                                 {Object.entries(ruleMappings).map(([merchant, rule]) => {
-                                    const availableCategories = rule.type === 'INCOME' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+                                    const availableCategories = rule.type === 'INCOME' ? categories.income : categories.expense;
 
                                     return (
                                         <div key={merchant} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
@@ -257,7 +261,8 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                                                     <select
                                                         value={rule.category}
                                                         onChange={(e) => handleRuleFieldChange(merchant, 'category', e.target.value)}
-                                                        className="w-full text-xs p-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 bg-white"
+                                                        disabled={categories.status !== 'ready'}
+                                                        className="w-full text-xs p-2 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 bg-white disabled:bg-slate-100 disabled:text-slate-400"
                                                     >
                                                         {/* Option to skip saving a rule for this merchant */}
                                                         <option value="NONE">-- Do Not Categorize --</option>
@@ -295,7 +300,8 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                     ) : (
                         <button
                             onClick={handleSaveRulesAndImport}
-                            disabled={isProcessing}
+                            // If categories fail to load, every merchant stays on Do Not Categorize, and the import can still go ahead
+                            disabled={isProcessing || categories.status === 'loading'}
                             className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-semibold text-sm rounded-lg"
                         >
                             {isProcessing ? 'Saving & Importing...' : 'Save Rules & Finish'}

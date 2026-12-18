@@ -1,32 +1,16 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
+import { useCategories } from '../../hooks/useCategories';
 
-//For now
-// Exactly matching IncomeCategories.java
-const INCOME_CATEGORIES = [
-    { value: 'MAIN_JOB', label: 'Main Job' },
-    { value: 'SECONDARY_JOB', label: 'Secondary Job' },
-    { value: 'DIVIDENDS', label: 'Dividends' },
-    { value: 'GIFT', label: 'Gift' },
-    { value: 'MISC_JOB', label: 'Misc Job' },
-    { value: 'OTHER', label: 'Other' },
-];
-
-// Exactly matching ExpenseCategories.java
-const EXPENSE_CATEGORIES = [
-    { value: 'GROCERIES', label: 'Groceries' },
-    { value: 'UTILITIES', label: 'Utilities' },
-    { value: 'ENTERTAINMENT', label: 'Entertainment' },
-    { value: 'TRANSPORTATION', label: 'Transportation' },
-    { value: 'HEALTHCARE', label: 'Healthcare' },
-    { value: 'EDUCATION', label: 'Education' },
-    { value: 'GOING_OUT', label: 'Going Out' },
-    { value: 'TRAVEL', label: 'Travel' },
-    { value: 'PERSONAL_CARE', label: 'Personal Care' },
-    { value: 'MISCELLANEOUS', label: 'Miscellaneous' },
-];
+// Turns an enum name into a label: 'GOING_OUT' -> 'Going Out'
+const toLabel = (name) => name
+    .toLowerCase()
+    .split('_')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 
 const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
+    const categories = useCategories();
 
     const getTodayStr = () => new Date().toISOString().split('T')[0];
 
@@ -51,7 +35,7 @@ const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
         setFormData({ type: 'expense', amount: '', category: '', description: '', date: getTodayStr() });
     };
 
-    const currentCategories = formData.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    const currentCategories = formData.type === 'income' ? categories.income : categories.expense;
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -113,20 +97,33 @@ const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                        <label htmlFor="transaction-category" className="block text-sm font-medium text-slate-700 mb-1">Category</label>
                         <select
-                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+                            id="transaction-category"
+                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white disabled:bg-slate-100 disabled:text-slate-400"
                             value={formData.category}
                             onChange={(e) => setFormData({...formData, category: e.target.value})}
+                            disabled={categories.status !== 'ready'}
                             required
                         >
-                            <option value="">Select a category</option>
-                            {currentCategories.map((cat) => (
-                                <option key={cat.value} value={cat.value}>
-                                    {cat.label}
+                            <option value="">
+                                {categories.status === 'loading' ? 'Loading categories...' : 'Select a category'}
+                            </option>
+                            {currentCategories.map((name) => (
+                                <option key={name} value={name}>
+                                    {toLabel(name)}
                                 </option>
                             ))}
                         </select>
+                        {categories.status === 'error' && (
+                            <div role="alert" className="flex items-center gap-2 mt-2 p-3 bg-rose-50 text-rose-700 text-sm rounded-lg border border-rose-200">
+                                <AlertCircle size={18} className="flex-shrink-0" />
+                                <span className="flex-1">Could not load categories.</span>
+                                <button type="button" onClick={categories.retry} className="font-semibold hover:underline">
+                                    Try again
+                                </button>
+                            </div>
+                        )}
                     </div>
 
                     <div>
@@ -142,7 +139,8 @@ const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
 
                     <button
                         type="submit"
-                        className={`w-full py-2.5 rounded-lg font-semibold text-white shadow-md transition-all active:scale-95 mt-2 ${
+                        disabled={categories.status !== 'ready'}
+                        className={`w-full py-2.5 rounded-lg font-semibold text-white shadow-md transition-all active:scale-95 mt-2 disabled:bg-slate-300 ${
                             formData.type === 'income' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
                         }`}
                     >

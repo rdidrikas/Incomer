@@ -1,5 +1,6 @@
 package com.incomer.budget.models;
 
+import com.incomer.budget.enums.TransactionType;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -47,7 +48,7 @@ class CategoryRuleTest {
     }
 
     private boolean matches(String keyword, String text) {
-        CategoryRule rule = new CategoryRule(1L, keyword, "GROCERIES", "EXPENSE");
+        CategoryRule rule = new CategoryRule(1L, keyword, "GROCERIES", TransactionType.EXPENSE);
         return rule.getCompiledPattern().matcher(text).find();
     }
 }

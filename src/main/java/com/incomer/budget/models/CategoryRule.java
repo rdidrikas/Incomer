@@ -1,5 +1,6 @@
 package com.incomer.budget.models;
 
+import com.incomer.budget.enums.TransactionType;
 import jakarta.persistence.*;
 import lombok.Setter;
 
@@ -25,8 +26,10 @@ public class CategoryRule {
     private String category; // e.g., "GROCERIES", "GOING_OUT"
 
     @Setter
-    @Column(nullable = false)
-    private String type; // "expense" or "income", in any letter case
+    @Enumerated(EnumType.STRING)
+    // Not a MySQL ENUM, because ddl-auto=update would not add new values to it
+    @Column(nullable = false, columnDefinition = "varchar(20)")
+    private TransactionType type;
 
     @Transient
     private Pattern compiledPattern;
@@ -35,7 +38,7 @@ public class CategoryRule {
 
     }
 
-    public CategoryRule(Long userId, String keyword, String category, String type) {
+    public CategoryRule(Long userId, String keyword, String category, TransactionType type) {
         this.userId = userId;
         this.setKeyword(keyword); // Uses setter to initialize the pattern
         this.category = category;
@@ -46,7 +49,7 @@ public class CategoryRule {
     public Long getUserId() { return userId; }
     public String getKeyword() { return keyword; }
     public String getCategory() { return category; }
-    public String getType() { return type; }
+    public TransactionType getType() { return type; }
 
     public void setKeyword(String keyword) {
         this.keyword = keyword != null ? keyword.trim().toUpperCase(Locale.ROOT) : "";

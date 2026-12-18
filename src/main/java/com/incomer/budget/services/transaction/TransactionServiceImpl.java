@@ -28,11 +28,12 @@ public class TransactionServiceImpl implements TransactionService {
         this.importService = importService;
     }
 
+    // The userId in the DTO is ignored, so that a client cannot save transactions for another user
     @Override
-    public TransactionResponseDto addTransaction(TransactionResponseDto transactionResponseDto) {
+    public TransactionResponseDto addTransaction(Long userId, TransactionResponseDto transactionResponseDto) {
         TransactionType type = TransactionType.parse(transactionResponseDto.type());
         Transaction transaction = new Transaction(
-                transactionResponseDto.userId(),
+                userId,
                 type,
                 transactionResponseDto.amount(),
                 transactionResponseDto.date(),
@@ -44,8 +45,9 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Transactional
     @Override
-    public void deleteTransaction(Long transactionId) {
-        Transaction transaction = transactionRepository.findById(transactionId)
+    public void deleteTransaction(Long userId, Long transactionId) {
+        // Another user's transaction gets the same 404 as a missing one, so its id is not revealed
+        Transaction transaction = transactionRepository.findByIdAndUserId(transactionId, userId)
                 .orElseThrow(() -> new AppException(
                         "Transaction with ID: " + transactionId + " not found",
                         HttpStatus.NOT_FOUND,
@@ -67,7 +69,7 @@ public class TransactionServiceImpl implements TransactionService {
             return transactions;
         } else {
             for (CsvTransactionDto ct : transactions) {
-                addTransaction(ct.trDto());
+                addTransaction(userId, ct.trDto());
             }
             return null;
         }

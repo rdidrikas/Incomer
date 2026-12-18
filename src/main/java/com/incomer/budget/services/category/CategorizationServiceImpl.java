@@ -44,12 +44,12 @@ public class CategorizationServiceImpl implements CategorizationService {
 
     @Transactional
     @Override
-    public void saveRuleBatch(List<CategoryRuleDto> dtos) {
+    public void saveRuleBatch(Long userId, List<CategoryRuleDto> dtos) {
         if (dtos == null || dtos.isEmpty()) {
             return;
         }
         for (CategoryRuleDto dto : dtos) {
-            createOrUpdateRule(dto.getUserId(), dto.getKeyword(), dto.getCategory(), dto.getType());
+            createOrUpdateRule(userId, dto.getKeyword(), dto.getCategory(), dto.getType());
         }
     }
 

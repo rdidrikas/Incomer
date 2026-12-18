@@ -2,6 +2,7 @@ package com.incomer.budget.controllers;
 
 import com.incomer.budget.models.user.UserModel;
 import com.incomer.budget.repositories.user.UserRepository;
+import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -18,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -93,11 +95,58 @@ class UserControllerTest {
     }
 
     @Test
-    void getUserByEmailStillReturnsNotFoundForAnUnknownEmail() throws Exception {
-        mockMvc.perform(get("/api/user/getUserByEmail")
-                        .param("email", "nera.tokio@example.com").with(user("tester")))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.errorCode").value(4041));
+    void loginStartsASessionThatReturnsTheCurrentUser() throws Exception {
+        register(PASSWORD).andExpect(status().isCreated());
+
+        MockHttpSession session = loginAndGetSession();
+
+        mockMvc.perform(get("/api/user/me").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(savedUser().getId()))
+                .andExpect(jsonPath("$.name").value("Ona"))
+                .andExpect(jsonPath("$.email").value(EMAIL));
+    }
+
+    @Test
+    void loginGivesTheSessionANewId() throws Exception {
+        register(PASSWORD).andExpect(status().isCreated());
+        MockHttpSession before = new MockHttpSession();
+        String idBefore = before.getId();
+
+        mockMvc.perform(post("/api/user/login").session(before).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "%s", "password": "%s"}
+                                """.formatted(EMAIL, PASSWORD)))
+                .andExpect(status().isOk());
+
+        assertThat(before.getId()).isNotEqualTo(idBefore);
+    }
+
+    @Test
+    void aFailedLoginDoesNotStartASession() throws Exception {
+        register(PASSWORD).andExpect(status().isCreated());
+
+        HttpSession session = login("kitas-zodis-2")
+                .andExpect(status().isUnauthorized())
+                .andReturn().getRequest().getSession(false);
+
+        assertThat(session).isNull();
+    }
+
+    @Test
+    void logoutEndsTheSessionOnTheServer() throws Exception {
+        register(PASSWORD).andExpect(status().isCreated());
+        MockHttpSession session = loginAndGetSession();
+
+        mockMvc.perform(post("/api/user/logout").session(session).with(csrf()))
+                .andExpect(status().isNoContent());
+
+        assertThat(session.isInvalid()).isTrue();
+        // Sending the old session again, as a copied cookie would, no longer logs in
+        mockMvc.perform(get("/api/user/me").session(session))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value(1010));
     }
 
     @Test
@@ -141,21 +190,20 @@ class UserControllerTest {
 
     @Test
     void userEndpointsDoNotReturnThePasswordHash() throws Exception {
-        register(PASSWORD).andExpect(status().isCreated());
-        UserModel saved = savedUser();
-
-        expectNoHash(mockMvc.perform(get("/api/user/getUsers").with(user("tester"))), saved);
-        expectNoHash(mockMvc.perform(get("/api/user/getUserById")
-                .param("id", String.valueOf(saved.getId())).with(user("tester"))), saved);
-        expectNoHash(mockMvc.perform(get("/api/user/getUserByEmail")
-                .param("email", EMAIL).with(user("tester"))), saved);
+        expectNoHash(register(PASSWORD).andExpect(status().isCreated()));
+        expectNoHash(login(PASSWORD).andExpect(status().isOk()));
+        expectNoHash(mockMvc.perform(get("/api/user/me").session(loginAndGetSession())).andExpect(status().isOk()));
     }
 
-    private void expectNoHash(ResultActions result, UserModel saved) throws Exception {
-        result.andExpect(status().isOk())
-                .andExpect(content().string(containsString(EMAIL)))
-                .andExpect(content().string(not(containsString("password"))))
-                .andExpect(content().string(not(containsString(saved.getPassword()))));
+    private void expectNoHash(ResultActions result) throws Exception {
+        result.andExpect(content().string(not(containsString("password"))))
+                .andExpect(content().string(not(containsString(savedUser().getPassword()))));
+    }
+
+    private MockHttpSession loginAndGetSession() throws Exception {
+        return (MockHttpSession) login(PASSWORD)
+                .andExpect(status().isOk())
+                .andReturn().getRequest().getSession(false);
     }
 
     private String expectIncorrectEmailOrPassword(ResultActions result) throws Exception {
@@ -186,6 +234,6 @@ class UserControllerTest {
     }
 
     private ResultActions postJson(String url, String body) throws Exception {
-        return mockMvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body));
+        return mockMvc.perform(post(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 }

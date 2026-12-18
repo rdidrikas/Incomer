@@ -1,19 +1,26 @@
 package com.incomer.budget.controllers;
 
 import com.incomer.budget.dto.user.LoginResponseDto;
+import com.incomer.budget.dto.user.UserDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.incomer.budget.models.user.UserModel;
 import com.incomer.budget.services.user.UserService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import com.incomer.budget.dto.user.UserRegistrationDto;
@@ -28,6 +35,7 @@ import java.util.Map;
 public class UserController {
     
     private final UserService userService;
+    private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     public UserController(UserService userService) {
         this.userService = userService;
@@ -50,24 +58,29 @@ public class UserController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<?> loginUser(@Valid @RequestBody UserLoginDto loginDto) {
+    public ResponseEntity<?> loginUser(@Valid @RequestBody UserLoginDto loginDto,
+                                       HttpServletRequest request, HttpServletResponse response) {
         UserModel user = userService.loginUser(loginDto);
+        startSession(user.getId(), request, response);
         return ResponseEntity.ok(new LoginResponseDto("User login successful!", user.getId()));
     }
 
-    @GetMapping("/getUsers")
-    public @ResponseBody List<UserModel> getUsers() {
-        return userService.getAllUsers();
+    @GetMapping("/me")
+    public UserDto getCurrentUser(@AuthenticationPrincipal Long userId) {
+        UserModel user = userService.findUserById(userId);
+        return new UserDto(user.getId(), user.getUsername(), user.getEmail());
     }
 
-    @GetMapping("/getUserById")
-    public ResponseEntity<UserModel> getUserById(@RequestParam Long id) {
-        return ResponseEntity.ok(userService.findUserById(id));
-    }
-    
-    @GetMapping("/getUserByEmail")
-    public ResponseEntity<UserModel> getUserByEmail(@RequestParam String email) {
-        return ResponseEntity.ok(userService.findUserByEmail(email));
+    // The user id becomes the principal, which the other endpoints read with @AuthenticationPrincipal
+    private void startSession(Long userId, HttpServletRequest request, HttpServletResponse response) {
+        // A new session id, so that an id someone planted before the login does not become logged in
+        if (request.getSession(false) != null) {
+            request.changeSessionId();
+        }
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(userId, null, List.of()));
+        SecurityContextHolder.setContext(context);
+        securityContextRepository.saveContext(context, request, response);
     }
 
 }

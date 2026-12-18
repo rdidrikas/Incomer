@@ -7,6 +7,7 @@ import com.incomer.budget.models.CategoryRuleDto;
 import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
 import com.incomer.budget.services.category.CategorizationService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,8 +38,8 @@ public class CategoryController {
     }
 
     @PostMapping("/rules/batch")
-    public ResponseEntity<?> saveRuleBatch(@RequestBody List<CategoryRuleDto> rules) {
-        categorizationService.saveRuleBatch(rules);
+    public ResponseEntity<?> saveRuleBatch(@AuthenticationPrincipal Long userId, @RequestBody List<CategoryRuleDto> rules) {
+        categorizationService.saveRuleBatch(userId, rules);
         return ResponseEntity.ok(Map.of("message", "Rules updated successfully"));
     }
 }

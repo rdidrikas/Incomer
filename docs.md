@@ -18,5 +18,4 @@ docker compose up -d
 | `4001` | `HttpStatus.BAD_REQUEST` | `400` | Validation | Unknown transaction type
 | `4002` | `HttpStatus.BAD_REQUEST` | `400` | Validation | Category does not belong to the transaction type
 | `4041` | `HttpStatus.NOT_FOUND` | `404` | Lookup | User not found
-| `4042` | `HttpStatus.NOT_FOUND` | `404` | Lookup | Account not found
 | `4045` | `HttpStatus.NOT_FOUND` | `404` | Lookup | Transaction not found

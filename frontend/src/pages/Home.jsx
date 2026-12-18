@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useMemo} from 'react';
-import axios from 'axios';
+import { getTransactions, addTransaction } from '../api';
 import Sidebar from '../components/ui/Sidebar';
 import Header from '../components/ui/Header';
 import { formatCurrency } from '../utils/formatCurrency';
@@ -38,10 +38,8 @@ const Home = () => {
 
     const fetchTransactions = async () => {
         try {
-            const response = await axios.get('/api/transaction/getTransactions', {
-                params: { userId: userId }
-            });
-            const formattedData = response.data.map(tx => ({
+            const data = await getTransactions(userId);
+            const formattedData = data.map(tx => ({
                 ...tx,
                 date: parseLocalDate(tx.date)
             }));
@@ -102,12 +100,12 @@ const Home = () => {
         };
 
         try {
-            const response = await axios.post('/api/transaction/addTransaction', payload);
+            const saved = await addTransaction(payload);
 
             // Construct object with backend ID and parsed Date object
             const newTx = {
-                ...response.data,
-                date: parseLocalDate(response.data.date)
+                ...saved,
+                date: parseLocalDate(saved.date)
             };
 
             setTransactions(prev => [...prev, newTx]);

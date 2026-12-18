@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { getTransactions, deleteTransaction } from '../api';
 import { Search, Edit2, Trash2 } from 'lucide-react';
 import {formatCurrency} from "../utils/formatCurrency.js";
 
@@ -12,10 +12,8 @@ const Transactions = () => {
         const fetchAllTransactions = async () => {
             try {
                 // Assuming you create a new endpoint or reuse the existing one without date filters
-                const response = await axios.get('/api/transaction/getTransactions', {
-                    params: { userId: userId }
-                });
-                setTransactions(response.data);
+                const data = await getTransactions(userId);
+                setTransactions(data);
             } catch (error) {
                 console.error('Failed to fetch transactions:', error);
             }
@@ -31,7 +29,7 @@ const Transactions = () => {
     const handleDelete = async (id) => {
         if (!window.confirm('Delete this transaction?')) return;
         try {
-            await axios.delete(`/api/transaction/${id}`);
+            await deleteTransaction(id);
             setTransactions(prev => prev.filter(t => t.id !== id));
         } catch (error) {
             console.error('Error deleting:', error);

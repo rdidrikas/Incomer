@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import axios from 'axios';
+import { previewCsv, uploadCsv, saveCategoryRules } from '../../api';
 import { Upload, FileText, X, CheckCircle2, AlertCircle, Tag } from 'lucide-react';
 
 const EXPENSE_CATEGORIES = [
@@ -50,11 +50,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         formData.append('userId', userId);
 
         try {
-            const response = await axios.post('/api/transaction/previewCsv', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
-
-            const parsedDtos = response.data;
+            const parsedDtos = await previewCsv(formData);
             const uncategorized = parsedDtos.filter(item => item.isUncategorized);
 
             if (uncategorized.length > 0) {
@@ -117,7 +113,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                 }));
 
             if (rulesPayload.length > 0) {
-                await axios.post('/api/categories/rules/batch', rulesPayload);
+                await saveCategoryRules(rulesPayload);
             }
 
             await executeFullImport();
@@ -135,12 +131,10 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
         formData.append('file', file);
         formData.append('userId', userId);
 
-        const response = await axios.post('/api/transaction/uploadCsv', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        const result = await uploadCsv(formData);
 
         setStatus('success');
-        setMessage(response.data?.message || 'Transactions imported successfully!');
+        setMessage(result?.message || 'Transactions imported successfully!');
 
         if (onImportSuccess) onImportSuccess();
 

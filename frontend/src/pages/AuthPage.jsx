@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
 import {useNavigate} from 'react-router';
 import {Eye, EyeOff, Mail, Lock, User, ArrowRight} from 'lucide-react';
-import {login, register} from '../api';
+import {register} from '../api';
+import {useAuth} from '../hooks/useAuth';
 
 const InputField = ({icon: Icon, ...props}) => (
     <div className="relative mb-4">
@@ -22,7 +23,7 @@ const AuthPage = () => {
     const [showPassword, setShowPassword] = useState(false);
 
     const navigate = useNavigate();
-
+    const {login} = useAuth();
 
     // Single state object for form data
     const [formData, setFormData] = useState({
@@ -51,10 +52,11 @@ const AuthPage = () => {
                 password: formData.password,
             };
         try {
-            const user = isLoginView ? await login(payload) : await register(payload);
-            alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
-            localStorage.setItem('isLoggedIn', 'true');
-            localStorage.setItem('userId', user.accountId);
+            // Registering does not log the user in, so log in with the same email and password afterwards
+            if (!isLoginView) {
+                await register(payload);
+            }
+            await login({email: payload.email, password: payload.password});
             navigate(`/`);
         } catch (error) {
             const serverError = error.response?.data;

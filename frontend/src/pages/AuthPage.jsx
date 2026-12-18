@@ -40,7 +40,6 @@ const AuthPage = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         const endpoint = isLoginView ? '/api/user/login' : '/api/user/register';
-        console.log(`Submitting to ${endpoint} with data:`, formData);
         // Send name only during registration
         const payload = isLoginView
             ? {
@@ -54,7 +53,6 @@ const AuthPage = () => {
             };
         try {
             const response = await axios.post(endpoint, payload);
-            console.log("Server Response:", response.data);
             alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
             localStorage.setItem('isLoggedIn', 'true');
             localStorage.setItem('userId', response.data.accountId);
@@ -62,7 +60,6 @@ const AuthPage = () => {
         } catch (error) {
             const serverError = error.response?.data;
             const errorMessage = serverError?.message || "Something went wrong";
-            console.error("Auth Error:", serverError);
             alert(`Error ${serverError?.errorCode}: ${errorMessage}`);
         }
     };

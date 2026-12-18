@@ -31,7 +31,13 @@ export function AuthProvider({ children }) {
         try {
             await logoutRequest();
         } catch (error) {
-            console.error('Logout failed:', error);
+            // A 401 means the session is already gone, which is what logging out wants anyway.
+            // Any other failure leaves the session alive, so keep the user on the page and say so
+            if (error.response?.status !== 401) {
+                console.error('Logout failed:', error);
+                alert(error.response?.data?.message || 'Could not log out. Please try again.');
+                return;
+            }
         }
         // Logout deletes the XSRF-TOKEN cookie. This request gets a new one (its expected 401 sets it too),
         // otherwise the next login would be refused with a 403

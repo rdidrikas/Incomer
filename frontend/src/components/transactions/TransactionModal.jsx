@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { useCategories } from '../../hooks/useCategories';
-
-// Turns an enum name into a label: 'GOING_OUT' -> 'Going Out'
-const toLabel = (name) => name
-    .toLowerCase()
-    .split('_')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+import { categoryLabel } from '../../utils/categoryLabel';
 
 const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
     const categories = useCategories();
@@ -111,7 +105,7 @@ const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
                             </option>
                             {currentCategories.map((name) => (
                                 <option key={name} value={name}>
-                                    {toLabel(name)}
+                                    {categoryLabel(name)}
                                 </option>
                             ))}
                         </select>

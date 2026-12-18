@@ -7,6 +7,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 
 import java.io.IOException;
 
@@ -42,5 +43,16 @@ class AppExceptionHandlerTest {
         assertThat(response.getBody().errorCode()).isEqualTo(4045);
         assertThat(response.getBody().message()).isEqualTo("Transaction with ID: 7 not found");
         assertThat(output.getAll()).doesNotContain("Transaction with ID: 7 not found");
+    }
+
+    // No endpoint has a required query parameter any more, so this cannot be reached through MockMvc
+    @Test
+    void aMissingParameterIsNamed() {
+        ResponseEntity<ExceptionDto> response = handler.handleMissingParameter(
+                new MissingServletRequestParameterException("month", "String"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().errorCode()).isEqualTo(4004);
+        assertThat(response.getBody().message()).isEqualTo("Required parameter 'month' is missing");
     }
 }

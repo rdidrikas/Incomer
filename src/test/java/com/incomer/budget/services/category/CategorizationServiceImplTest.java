@@ -109,7 +109,7 @@ class CategorizationServiceImplTest {
     }
 
     private void saveRule(String keyword, String category, String type) {
-        categorizationService.saveRuleBatch(List.of(new CategoryRuleDto(USER_ID, keyword, category, type)));
+        categorizationService.saveRuleBatch(USER_ID, List.of(new CategoryRuleDto(keyword, category, type)));
     }
 
     private void assertCreated(String keyword, String category, String type) {

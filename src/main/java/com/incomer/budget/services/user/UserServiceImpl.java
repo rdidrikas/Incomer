@@ -1,7 +1,6 @@
 package com.incomer.budget.services.user;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
@@ -58,15 +57,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserModel findUserByEmail(String email) {
-        return userRepository.findByEmail(email)
-            .orElseThrow(() -> new AppException(
-                "User with email: " + email + " not found",
-                HttpStatus.NOT_FOUND,
-                4041));
-    }
-
-    @Override
     public UserModel findUserById(Long id) {
         return userRepository.findById(id)
             .orElseThrow(() -> new AppException(
@@ -76,11 +66,6 @@ public class UserServiceImpl implements UserService {
             ));
     }
 
-
-    @Override
-    public List<UserModel> getAllUsers() {
-        return userRepository.findAll();
-    }
 
     private boolean isTooLong(String password) {
         return password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES;

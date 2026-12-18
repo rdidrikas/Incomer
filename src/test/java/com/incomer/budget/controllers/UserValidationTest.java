@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -31,7 +32,7 @@ class UserValidationTest {
                 {"email": "%s", "password": "%s"}
                 """.formatted(email, password);
 
-        mockMvc.perform(post("/api/user/login").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/user/login").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value(1008))
                 .andExpect(jsonPath("$.message").value(message));
@@ -48,7 +49,7 @@ class UserValidationTest {
                 {"name": "%s", "email": "%s", "password": "%s"}
                 """.formatted(name, email, password);
 
-        mockMvc.perform(post("/api/user/register").contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(post("/api/user/register").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode").value(1008))
                 .andExpect(jsonPath("$.message").value(message));

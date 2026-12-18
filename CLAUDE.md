@@ -63,7 +63,6 @@ Frontend, under `frontend/src/`: `pages/` for routes, `components/<area>/` for U
 
 ## Current state to be aware of
 
-- The frontend does not use the login session yet: it keeps `isLoggedIn` and `userId` in localStorage, sends `userId` with its requests, and sends no CSRF token, so it cannot reach the backend until #35 is done. The backend ignores any `userId` it is sent and uses the logged-in user. Do not treat the frontend's approach as a pattern to copy.
 - CSV import supports only SEB bank exports (Lithuanian column names).
 
 Remove an entry here in the same PR that fixes it.

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import {
     LayoutDashboard,
     Wallet,
@@ -11,6 +12,7 @@ import {
 const Sidebar = ({ isOpen }) => {
     const navigate = useNavigate();
     const location = useLocation();
+    const { logout } = useAuth();
 
     // Map each item to its corresponding route in App.jsx
     const menuItems = [
@@ -19,13 +21,6 @@ const Sidebar = ({ isOpen }) => {
         { name: 'Budgets', path: '/budgets', icon: Wallet },
         { name: 'Settings', path: '/settings', icon: Settings } // Assuming you add this route later
     ];
-
-    const handleLogout = () => {
-        localStorage.removeItem('isLoggedIn');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('userEmail');
-        navigate('/login', { replace: true });
-    };
 
     return (
         <aside className={`${isOpen ? 'w-64' : 'w-0'} transition-all duration-300 bg-slate-900 text-white hidden md:flex flex-col`}>
@@ -58,8 +53,9 @@ const Sidebar = ({ isOpen }) => {
             </nav>
 
             <div className="p-4 border-t border-slate-800">
+                {/* Once logged out, the protected route sends the user to the login page, which drops this page's data */}
                 <button
-                    onClick={handleLogout}
+                    onClick={logout}
                     className="flex items-center gap-3 px-4 py-2 text-slate-400 hover:text-white text-sm font-medium w-full">
                     <LogOut size={18} />
                     <span>Sign Out</span>

@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
 import {useNavigate} from 'react-router';
 import {Eye, EyeOff, Mail, Lock, User, ArrowRight} from 'lucide-react';
-import {login, register} from '../api';
+import {register} from '../api';
+import {useAuth} from '../hooks/useAuth';
 
 const InputField = ({icon: Icon, ...props}) => (
     <div className="relative mb-4">
@@ -22,7 +23,7 @@ const AuthPage = () => {
     const [showPassword, setShowPassword] = useState(false);
 
     const navigate = useNavigate();
-
+    const {user, login} = useAuth();
 
     // Single state object for form data
     const [formData, setFormData] = useState({
@@ -51,10 +52,11 @@ const AuthPage = () => {
                 password: formData.password,
             };
         try {
-            const user = isLoginView ? await login(payload) : await register(payload);
-            alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
-            localStorage.setItem('isLoggedIn', 'true');
-            localStorage.setItem('userId', user.accountId);
+            // Registering does not log the user in, so log in with the same email and password afterwards
+            if (!isLoginView) {
+                await register(payload);
+            }
+            await login({email: payload.email, password: payload.password});
             navigate(`/`);
         } catch (error) {
             const serverError = error.response?.data;
@@ -137,7 +139,9 @@ const AuthPage = () => {
                     {/* Submit Button */}
                     <button
                         type="submit"
-                        className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-all duration-200 transform hover:scale-[1.01] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                        // Wait for the startup session check, which also gets the security token the form needs
+                        disabled={user === undefined}
+                        className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition-all duration-200 transform hover:scale-[1.01] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-slate-300 disabled:pointer-events-none"
                     >
                         {isLoginView ? 'Sign In' : 'Create Account'}
                         <ArrowRight size={18}/>

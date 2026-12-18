@@ -24,9 +24,6 @@ const Home = () => {
     // Initialize transactions as an empty array instead of mock data
     const [transactions, setTransactions] = useState([]);
 
-    // Get current logged-in user ID saved during auth/login
-    const userId = localStorage.getItem('userId');
-
     const parseLocalDate = (dateString) => {
         if (!dateString) return new Date();
         // If it's already an array or object, return it or handle accordingly
@@ -39,7 +36,7 @@ const Home = () => {
 
     const fetchTransactions = async () => {
         try {
-            const data = await getTransactions(userId);
+            const data = await getTransactions();
             const formattedData = data.map(tx => ({
                 ...tx,
                 date: parseLocalDate(tx.date)
@@ -53,12 +50,8 @@ const Home = () => {
     };
 
     useEffect(() => {
-        if (userId) {
-            fetchTransactions();
-        } else {
-            setLoading(false);
-        }
-    }, [userId]);
+        fetchTransactions();
+    }, []);
 
     // Derived State
     const currentMonthTransactions = useMemo(() => {
@@ -104,7 +97,6 @@ const Home = () => {
 
         const payload = {
             id: 0, // Dummy ID to prevent backend mapping failures,
-            userId: Number(userId),
             type: formData.type,
             amount: Number(formData.amount),
             category: formData.category,

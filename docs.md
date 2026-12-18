@@ -17,5 +17,8 @@ docker compose up -d
 | `1009` | `HttpStatus.BAD_REQUEST` | `400` | Validation | Password is longer than 72 bytes in UTF-8
 | `4001` | `HttpStatus.BAD_REQUEST` | `400` | Validation | Unknown transaction type
 | `4002` | `HttpStatus.BAD_REQUEST` | `400` | Validation | Category does not belong to the transaction type
+| `4003` | `HttpStatus.BAD_REQUEST` | `400` | Validation | Request body is missing, is not valid JSON, or has a value of the wrong type
+| `4004` | `HttpStatus.BAD_REQUEST` | `400` | Validation | Required parameter or file is missing, or a parameter has the wrong type
+| `4005` | `HttpStatus.BAD_REQUEST` | `400` | Import | CSV file is not a SEB export or has a row that cannot be read
 | `4041` | `HttpStatus.NOT_FOUND` | `404` | Lookup | User not found
 | `4045` | `HttpStatus.NOT_FOUND` | `404` | Lookup | Transaction not found

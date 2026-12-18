@@ -1,21 +1,30 @@
 package com.incomer.budget.controllers;
 
 import com.jayway.jsonpath.JsonPath;
+import org.hamcrest.Matcher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -62,7 +71,8 @@ class TransactionControllerTest {
     void addTransactionRejectsAnUnknownTypeOrCategory(String type, String category, int errorCode) throws Exception {
         add(type, "10.00", category, "", "2026-03-01")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errorCode").value(errorCode));
+                .andExpect(jsonPath("$.errorCode").value(errorCode))
+                .andExpect(jsonPath("$.message").value(noInternals()));
 
         mockMvc.perform(get("/api/transaction/getTransactions").param("userId", "42"))
                 .andExpect(jsonPath("$", hasSize(0)));
@@ -101,6 +111,142 @@ class TransactionControllerTest {
                 .andExpect(jsonPath("$.errorCode").value(4045));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "userId,   User ID is required",
+            "type,     Type is required",
+            "amount,   Amount is required",
+            "category, Category is required",
+            "date,     Date is required",
+    })
+    void addTransactionNamesAMissingField(String field, String message) throws Exception {
+        String payload = """
+                {"userId": 42, "type": "expense", "amount": 10.00, "category": "GROCERIES", "date": "2026-03-01"}
+                """.replace("\"" + field + "\"", "\"ignored\"");
+
+        postTransaction(payload)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(1008))
+                .andExpect(jsonPath("$.message").value(message));
+    }
+
+    @Test
+    void addTransactionRejectsABlankType() throws Exception {
+        add(" ", "10.00", "GROCERIES", "", "2026-03-01")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(1008))
+                .andExpect(jsonPath("$.message").value("Type is required"));
+    }
+
+    @Test
+    void addTransactionRejectsAFutureDate() throws Exception {
+        add("expense", "10.00", "GROCERIES", "", "2999-01-01")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(1008))
+                .andExpect(jsonPath("$.message").value("Transaction date cannot be in the future."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"userId\": 42, \"type\": ",
+            "not json",
+            "{\"userId\": 42, \"type\": \"expense\", \"amount\": \"ten\", \"category\": \"GROCERIES\", \"date\": \"2026-03-01\"}",
+            "{\"userId\": 42, \"type\": \"expense\", \"amount\": 10, \"category\": \"GROCERIES\", \"date\": \"01/03/2026\"}",
+    })
+    void addTransactionRejectsABodyThatCannotBeRead(String payload) throws Exception {
+        postTransaction(payload)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(4003))
+                .andExpect(jsonPath("$.message").value(noInternals()));
+    }
+
+    @Test
+    void addTransactionRejectsAMissingBody() throws Exception {
+        mockMvc.perform(post("/api/transaction/addTransaction").contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(4003));
+    }
+
+    @Test
+    void getTransactionsNamesAMissingParameter() throws Exception {
+        mockMvc.perform(get("/api/transaction/getTransactions"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(4004))
+                .andExpect(jsonPath("$.message").value("Required parameter 'userId' is missing"));
+    }
+
+    @Test
+    void getTransactionsNamesAParameterOfTheWrongType() throws Exception {
+        mockMvc.perform(get("/api/transaction/getTransactions").param("userId", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(4004))
+                .andExpect(jsonPath("$.message").value("Parameter 'userId' has an invalid value"));
+    }
+
+    @Test
+    void deleteTransactionRejectsAnIdThatIsNotANumber() throws Exception {
+        mockMvc.perform(delete("/api/transaction/{id}", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(4004))
+                .andExpect(jsonPath("$.message").value("Parameter 'id' has an invalid value"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"/api/transaction/previewCsv", "/api/transaction/uploadCsv"})
+    void csvEndpointsExplainAFileThatIsNotASebExport(String url) throws Exception {
+        String csv = """
+                Account statement
+                Date;Amount;Payee
+                2026-03-01;10.00;Shop
+                """;
+
+        expectUnreadableCsv(sendCsv(url, csv));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"/api/transaction/previewCsv", "/api/transaction/uploadCsv"})
+    void csvEndpointsExplainARowWithAnInvalidValue(String url) throws Exception {
+        String csv = """
+                Sąskaitos išrašas
+                DATA;SUMA;MOKĖTOJO ARBA GAVĖJO PAVADINIMAS;MOKĖJIMO PASKIRTIS;DEBETAS/KREDITAS;
+                2025-01-15;12,50;Šakotis;Testinis pirkinys;D;
+                15.01.2025;12,50;Šakotis;Testinis pirkinys;D;
+                """;
+
+        expectUnreadableCsv(sendCsv(url, csv));
+
+        mockMvc.perform(get("/api/transaction/getTransactions").param("userId", "42"))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void uploadCsvNamesAMissingFile() throws Exception {
+        mockMvc.perform(multipart("/api/transaction/uploadCsv").param("userId", "42"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(4004))
+                .andExpect(jsonPath("$.message").value("Required file 'file' is missing"));
+    }
+
+    private void expectUnreadableCsv(ResultActions result) throws Exception {
+        result.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errorCode").value(4005))
+                .andExpect(jsonPath("$.message").value(containsString("SEB")))
+                .andExpect(jsonPath("$.message").value(noInternals()))
+                // Commons CSV and java.time put these words in their exception messages
+                .andExpect(jsonPath("$.message").value(not(containsString("Mapping"))))
+                .andExpect(jsonPath("$.message").value(not(containsString("could not be parsed"))));
+    }
+
+    private ResultActions sendCsv(String url, String csv) throws Exception {
+        MockMultipartFile file = new MockMultipartFile("file", "statement.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8));
+        return mockMvc.perform(multipart(url).file(file).param("userId", "42"));
+    }
+
+    // Java class and package names in a message show that exception text leaked out
+    private static Matcher<String> noInternals() {
+        return allOf(not(containsString("java.")), not(containsString("com.incomer")), not(containsString("Exception")));
+    }
+
     private int addAndGetId(String type, String category, String date) throws Exception {
         String response = add(type, "10.00", category, "", date)
                 .andExpect(status().isCreated())
@@ -121,6 +267,10 @@ class TransactionControllerTest {
                 }
                 """.formatted(type, amount, category, description, date);
 
+        return postTransaction(payload);
+    }
+
+    private ResultActions postTransaction(String payload) throws Exception {
         return mockMvc.perform(post("/api/transaction/addTransaction")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(payload));

@@ -1,6 +1,7 @@
 package com.incomer.budget.services.transaction;
 
 import com.incomer.budget.dto.transaction.CsvTransactionDto;
+import com.incomer.budget.enums.TransactionType;
 import com.incomer.budget.models.CategoryRule;
 import com.incomer.budget.services.category.CategorizationService;
 import org.junit.jupiter.api.Test;
@@ -105,7 +106,7 @@ class ImportServiceImplTest {
     }
 
     private CategoryRule rule(Long id, String keyword, String category, String type) {
-        CategoryRule rule = new CategoryRule(USER_ID, keyword, category, type);
+        CategoryRule rule = new CategoryRule(USER_ID, keyword, category, TransactionType.parse(type));
         ReflectionTestUtils.setField(rule, "id", id);
         return rule;
     }

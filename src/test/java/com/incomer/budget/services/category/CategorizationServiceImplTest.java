@@ -1,5 +1,6 @@
 package com.incomer.budget.services.category;
 
+import com.incomer.budget.enums.TransactionType;
 import com.incomer.budget.models.CategoryRule;
 import com.incomer.budget.models.CategoryRuleDto;
 import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
@@ -41,10 +42,10 @@ class CategorizationServiceImplTest {
 
     @Test
     void updatesTheCategoryOfAnExistingRule() {
-        CategoryRule existing = new CategoryRule(USER_ID, "PAVYZDYS", "MISCELLANEOUS", "expense");
+        CategoryRule existing = new CategoryRule(USER_ID, "PAVYZDYS", "MISCELLANEOUS", TransactionType.EXPENSE);
         storedRules("PAVYZDYS", existing);
 
-        saveRule("Pavyzdys", "GROCERIES", "EXPENSE");
+        saveRule("Pavyzdys", "GROCERIES", "expense");
 
         assertThat(existing.getCategory()).isEqualTo("GROCERIES");
         verify(ruleRepository).saveAll(List.of(existing));
@@ -53,8 +54,8 @@ class CategorizationServiceImplTest {
 
     @Test
     void updatesEveryDuplicateOfAnExistingRule() {
-        CategoryRule first = new CategoryRule(USER_ID, "PAVYZDYS", "MISCELLANEOUS", "EXPENSE");
-        CategoryRule second = new CategoryRule(USER_ID, "PAVYZDYS", "TRAVEL", "EXPENSE");
+        CategoryRule first = new CategoryRule(USER_ID, "PAVYZDYS", "MISCELLANEOUS", TransactionType.EXPENSE);
+        CategoryRule second = new CategoryRule(USER_ID, "PAVYZDYS", "TRAVEL", TransactionType.EXPENSE);
         storedRules("PAVYZDYS", first, second);
 
         saveRule("PAVYZDYS", "GROCERIES", "EXPENSE");
@@ -66,7 +67,7 @@ class CategorizationServiceImplTest {
 
     @Test
     void keepsSeparateRulesForIncomeAndExpenses() {
-        CategoryRule expense = new CategoryRule(USER_ID, "PAVYZDYS", "GROCERIES", "EXPENSE");
+        CategoryRule expense = new CategoryRule(USER_ID, "PAVYZDYS", "GROCERIES", TransactionType.EXPENSE);
         storedRules("PAVYZDYS", expense);
 
         saveRule("PAVYZDYS", "GIFT", "INCOME");
@@ -78,7 +79,7 @@ class CategorizationServiceImplTest {
     @Test
     void doesNotUpdateAKeywordThatDiffersOnlyInAccents() {
         // MySQL's default collation returns this rule when searching for ŠIAULIAI
-        CategoryRule withoutAccent = new CategoryRule(USER_ID, "SIAULIAI", "TRAVEL", "EXPENSE");
+        CategoryRule withoutAccent = new CategoryRule(USER_ID, "SIAULIAI", "TRAVEL", TransactionType.EXPENSE);
         storedRules("ŠIAULIAI", withoutAccent);
 
         saveRule("ŠIAULIAI", "GROCERIES", "EXPENSE");
@@ -117,7 +118,7 @@ class CategorizationServiceImplTest {
         assertThat(created.getValue().getUserId()).isEqualTo(USER_ID);
         assertThat(created.getValue().getKeyword()).isEqualTo(keyword);
         assertThat(created.getValue().getCategory()).isEqualTo(category);
-        assertThat(created.getValue().getType()).isEqualTo(type);
+        assertThat(created.getValue().getType()).isEqualTo(TransactionType.parse(type));
         verify(ruleRepository, never()).saveAll(any());
     }
 }

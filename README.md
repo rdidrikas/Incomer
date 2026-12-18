@@ -15,6 +15,5 @@
 ### Delete all rows in transactions
 ```sql
 use main;
-delete from expense_model;
-delete from income_model;
+delete from transactions;
 ```

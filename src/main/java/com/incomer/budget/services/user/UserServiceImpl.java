@@ -1,8 +1,10 @@
 package com.incomer.budget.services.user;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.incomer.budget.dto.user.UserLoginDto;
@@ -13,20 +15,27 @@ import com.incomer.budget.repositories.user.UserRepository;
 @Service
 public class UserServiceImpl implements UserService {
 
-    private final UserRepository userRepository;
+    // BCrypt only uses the first 72 bytes of a password
+    private static final int MAX_PASSWORD_BYTES = 72;
 
-    public UserServiceImpl(UserRepository userRepository) {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public UserModel registerUser(String username, String password, String email) {
-        System.out.println("Registering email: " + email); // debug
         if(userRepository.existsByEmail(email)){
             throw new AppException("User already exists with this email", HttpStatus.CONFLICT, 1006);
         }
         if(password.length() < 6) throw new AppException("Password must be at least 6 characters long", HttpStatus.BAD_REQUEST, 1007);
-        UserModel user = new UserModel(username, password, email);
+        if(isTooLong(password)) {
+            throw new AppException("Password must be at most 72 bytes long. Letters such as ą or ž count as two bytes", HttpStatus.BAD_REQUEST, 1009);
+        }
+        UserModel user = new UserModel(username, passwordEncoder.encode(password), email);
         userRepository.save(user);
         return user;
     }
@@ -34,7 +43,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserModel loginUser(UserLoginDto loginDto) {
         UserModel user = findUserByEmail(loginDto.email());
-        if(!user.getPassword().equals(loginDto.password())) {
+        // matches() ignores everything after 72 bytes, so a longer password has to be rejected here
+        if(isTooLong(loginDto.password()) || !passwordEncoder.matches(loginDto.password(), user.getPassword())) {
             throw new AppException("Incorrect password", HttpStatus.UNAUTHORIZED, 1005);
         }
         return user;
@@ -63,5 +73,9 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<UserModel> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    private boolean isTooLong(String password) {
+        return password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES;
     }
 }

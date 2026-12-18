@@ -2,6 +2,7 @@ package com.incomer.budget.services.user;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,10 +21,13 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    // Checked against when the email is unknown, so that login takes as long as for a wrong password
+    private final String dummyPasswordHash;
 
     public UserServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.dummyPasswordHash = passwordEncoder.encode("dummy-password-for-unknown-emails");
     }
 
     @Override
@@ -42,12 +46,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserModel loginUser(UserLoginDto loginDto) {
-        UserModel user = findUserByEmail(loginDto.email());
-        // matches() ignores everything after 72 bytes, so a longer password has to be rejected here
-        if(isTooLong(loginDto.password()) || !passwordEncoder.matches(loginDto.password(), user.getPassword())) {
-            throw new AppException("Incorrect password", HttpStatus.UNAUTHORIZED, 1005);
+        // An unknown email and a wrong password get the same response, so login does not reveal which emails have an account
+        Optional<UserModel> user = userRepository.findByEmail(loginDto.email());
+        String hash = user.map(UserModel::getPassword).orElse(dummyPasswordHash);
+        // matches() ignores everything after 72 bytes, so a longer password has to be rejected here.
+        // The unknown email check comes after matches(), so that the slow BCrypt check runs for it too.
+        if(isTooLong(loginDto.password()) || !passwordEncoder.matches(loginDto.password(), hash) || user.isEmpty()) {
+            throw new AppException("Incorrect email or password", HttpStatus.UNAUTHORIZED, 1005);
         }
-        return user;
+        return user.get();
     }
 
     @Override

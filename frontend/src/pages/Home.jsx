@@ -6,6 +6,7 @@ import { formatCurrency } from '../utils/formatCurrency';
 import DateNavigator from '../components/budget_views/DateNavigator';
 import StatCard from '../components/budget_views/StatCard';
 import PieChartOverview from '../components/budget_views/PieChartOverview';
+import CategoryBreakdown from '../components/budget_views/CategoryBreakdown';
 import TransactionList from '../components/transactions/TransactionList';
 import TransactionModal from '../components/transactions/TransactionModal';
 import {TrendingUp, TrendingDown, Upload} from 'lucide-react';
@@ -73,6 +74,18 @@ const Home = () => {
             else acc.totalExpense += Number(curr.amount);
             return acc;
         }, {totalIncome: 0, totalExpense: 0});
+    }, [currentMonthTransactions]);
+
+    // Expenses added up per category, largest first
+    const spendingByCategory = useMemo(() => {
+        const amounts = {};
+        for (const t of currentMonthTransactions) {
+            if (t.type !== 'expense') continue;
+            amounts[t.category] = (amounts[t.category] || 0) + Number(t.amount);
+        }
+        return Object.entries(amounts)
+            .map(([category, amount]) => ({category, amount}))
+            .sort((a, b) => b.amount - a.amount);
     }, [currentMonthTransactions]);
 
     const total = totalIncome + totalExpense;
@@ -176,6 +189,7 @@ const Home = () => {
                             balance={formatCurrency(totalIncome - totalExpense)}
                         />
                         <TransactionList transactions={currentMonthTransactions}/>
+                        <CategoryBreakdown spending={spendingByCategory} totalExpense={totalExpense}/>
                     </div>
                 </div>
             </main>

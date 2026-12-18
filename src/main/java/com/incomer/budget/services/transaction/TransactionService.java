@@ -8,8 +8,8 @@ import java.io.IOException;
 import java.util.List;
 
 public interface TransactionService {
-    TransactionResponseDto addTransaction(TransactionResponseDto transactionResponseDto);
-    void deleteTransaction(Long transactionId);
+    TransactionResponseDto addTransaction(Long userId, TransactionResponseDto transactionResponseDto);
+    void deleteTransaction(Long userId, Long transactionId);
     List<TransactionResponseDto> getAllTransactionsByUserId(Long userId);
     List<CsvTransactionDto> processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException;
 }

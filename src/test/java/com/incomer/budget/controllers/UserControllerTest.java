@@ -70,14 +70,34 @@ class UserControllerTest {
     void loginRejectsAWrongPassword() throws Exception {
         register(PASSWORD).andExpect(status().isCreated());
 
-        expectIncorrectPassword(login("kitas-zodis-2"));
+        expectIncorrectEmailOrPassword(login("kitas-zodis-2"));
     }
 
     @Test
     void loginRejectsTheStoredHashAsAPassword() throws Exception {
         register(PASSWORD).andExpect(status().isCreated());
 
-        expectIncorrectPassword(login(savedUser().getPassword()));
+        expectIncorrectEmailOrPassword(login(savedUser().getPassword()));
+    }
+
+    @Test
+    void loginGivesTheSameErrorForAnUnknownEmailAndAWrongPassword() throws Exception {
+        register(PASSWORD).andExpect(status().isCreated());
+        String unknownEmail = "nera.tokio@example.com";
+
+        String wrongPassword = expectIncorrectEmailOrPassword(login("kitas-zodis-2"));
+        String unknownUser = expectIncorrectEmailOrPassword(login(unknownEmail, PASSWORD));
+
+        assertThat(wrongPassword).doesNotContain(EMAIL);
+        assertThat(unknownUser).doesNotContain(unknownEmail);
+    }
+
+    @Test
+    void getUserByEmailStillReturnsNotFoundForAnUnknownEmail() throws Exception {
+        mockMvc.perform(get("/api/user/getUserByEmail")
+                        .param("email", "nera.tokio@example.com").with(user("tester")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errorCode").value(4041));
     }
 
     @Test
@@ -103,7 +123,7 @@ class UserControllerTest {
         register(LONGEST_PASSWORD).andExpect(status().isCreated());
 
         // BCrypt ignores everything after 72 bytes, so without a length check this would log in
-        expectIncorrectPassword(login(LONGEST_PASSWORD + "a"));
+        expectIncorrectEmailOrPassword(login(LONGEST_PASSWORD + "a"));
     }
 
     @Test
@@ -138,9 +158,11 @@ class UserControllerTest {
                 .andExpect(content().string(not(containsString(saved.getPassword()))));
     }
 
-    private void expectIncorrectPassword(ResultActions result) throws Exception {
-        result.andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.errorCode").value(1005));
+    private String expectIncorrectEmailOrPassword(ResultActions result) throws Exception {
+        return result.andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errorCode").value(1005))
+                .andExpect(jsonPath("$.message").value("Incorrect email or password"))
+                .andReturn().getResponse().getContentAsString();
     }
 
     private UserModel savedUser() {
@@ -154,9 +176,13 @@ class UserControllerTest {
     }
 
     private ResultActions login(String password) throws Exception {
+        return login(EMAIL, password);
+    }
+
+    private ResultActions login(String email, String password) throws Exception {
         return postJson("/api/user/login", """
                 {"email": "%s", "password": "%s"}
-                """.formatted(EMAIL, password));
+                """.formatted(email, password));
     }
 
     private ResultActions postJson(String url, String body) throws Exception {

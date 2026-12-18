@@ -12,36 +12,21 @@ import java.time.LocalDateTime;
 public class AppExceptionHandler {
     @ExceptionHandler(AppException.class)
     public ResponseEntity<ExceptionDto> handleAppException(AppException ex) {
-        ExceptionDto body = new ExceptionDto(
-                LocalDateTime.now(),
-                ex.getStatus(),
-                ex.getMessage(),
-                ex.getErrorCode()
-        );
-
-        return new ResponseEntity<>(body, ex.getStatus());
+        return error(ex.getStatus(), ex.getMessage(), ex.getErrorCode());
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ExceptionDto> handleAll(Exception ex) {
-        ExceptionDto body = new ExceptionDto(
-                LocalDateTime.now(),
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                ex.getMessage(),
-                0
-        );
-
-        return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage(), 0);
     }
     @ExceptionHandler(jakarta.validation.ConstraintViolationException.class)
     public ResponseEntity<ExceptionDto> handleValidation(jakarta.validation.ConstraintViolationException ex) {
         String message = ex.getConstraintViolations().iterator().next().getMessage();
-        ExceptionDto body = new ExceptionDto(
-            LocalDateTime.now(),
-            HttpStatus.BAD_REQUEST,
-            message,
-            1008
-        );
-        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+        return error(HttpStatus.BAD_REQUEST, message, 1008);
+    }
+
+    private ResponseEntity<ExceptionDto> error(HttpStatus status, String message, int errorCode) {
+        ExceptionDto body = new ExceptionDto(LocalDateTime.now(), status, message, errorCode);
+        return new ResponseEntity<>(body, status);
     }
 }

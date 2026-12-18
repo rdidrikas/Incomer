@@ -24,6 +24,7 @@ Run from the repo root unless noted.
 - Docker Compose needs a `.env` file; `.env.example` lists the variables. Never print, commit, or copy values from `.env`.
 - The Vite proxy targets `http://backend:8080`, a hostname that only exists inside Docker, so a frontend started on the host cannot reach the API.
 - `npm run build` writes into `src/main/resources/static`, which is not git-ignored. Use the check command above, and do not commit build output.
+- CI (`.github/workflows/ci.yml`) runs the backend tests and the frontend compile check on every pull request to `main`.
 - There is no linter and no frontend test setup yet.
 
 ## Layout
@@ -31,9 +32,10 @@ Run from the repo root unless noted.
 Backend, under `src/main/java/com/incomer/budget/`:
 
 - `controllers/`: REST endpoints under `/api/user`, `/api/transaction`, `/api/categories`
-- `services/<area>/`: an interface plus an `Impl` class (user, transaction, category)
+- `services/<area>/`: each service is an interface plus an `Impl` class (user, transaction, category). CSV import lives in `services/transaction/ImportService`.
 - `repositories/`: Spring Data JPA interfaces
 - `models/`: JPA entities. `Transaction` holds both income and expenses in the `transactions` table, told apart by `TransactionType`.
+- `enums/`: `TransactionType` and the fixed income and expense category lists
 - `dto/`: request and response records
 - `exceptions/`: `AppException` and the global `AppExceptionHandler`
 - `security/`, `config/`: Spring Security and CORS
@@ -51,9 +53,17 @@ Frontend, under `frontend/src/`: `pages/` for routes, `components/<area>/` for U
 - Backend changes come with tests (JUnit 5, Mockito or MockMvc) in the matching package under `src/test/java`.
 - Use style already present in the file. Keep refactors separate from behavior changes.
 
+### Keep it simple
+
+- Write the simplest code that meets the issue. Solve the problem in front of you, not problems that might come later.
+- Add a helper, base class, generic type, or configuration option only when a second real use exists, not in case one appears.
+- Prefer a few plain lines a reader can follow over a clever one-liner or a stream chain that needs a comment to explain.
+- Do not add a library for something a short method can do.
+- When a simpler design would mean changing existing structure, such as the service interfaces, note it as a refactor candidate instead of doing it inside a feature or fix.
+
 ## Current state to be aware of
 
-- Auth is not enforced yet: the frontend keeps `isLoggedIn` and `userId` in localStorage, and the backend trusts the `userId` it is sent. See issues #6 and #7. Do not treat this as a pattern to copy.
+- Auth is not enforced yet: the frontend keeps `isLoggedIn` and `userId` in localStorage, and the backend trusts the `userId` it is sent. See issues #7 (backend) and #35 (frontend). Do not treat this as a pattern to copy.
 - CSV import supports only SEB bank exports (Lithuanian column names).
 
 Remove an entry here in the same PR that fixes it.
@@ -75,5 +85,10 @@ This section is for the main session, which orchestrates. If you are a subagent,
 3. **Implement:** give one issue to `backend-dev` or `frontend-dev`. They work in their own worktree and commit locally. If an issue needs both, settle the API contract first and include it in both prompts.
 4. **Review:** give `reviewer` the issue number and branch. Send real problems back to the same developer agent, then review again. After two rounds without a pass, bring it to the user.
 5. **Ship:** summarize the result and ask the user before pushing or opening a PR.
+6. **Clean up:** after the owner merges the PR, update `main` with `git pull --ff-only`, then remove what the developer agent left behind:
+   - its worktree, with `git worktree remove .claude/worktrees/agent-<id>`, then `git worktree prune`
+   - its local branches, the feature branch and `worktree-agent-<id>`, with `git branch -d`
+
+   Never add `--force` or use `git branch -D`. If either command refuses because of uncommitted changes or unmerged commits, leave it and tell the user. If the PR was closed without merging, ask the user before removing anything.
 
 Subagents do not see this conversation. Put the issue number, relevant files, decisions already made, and what to report back in every prompt.

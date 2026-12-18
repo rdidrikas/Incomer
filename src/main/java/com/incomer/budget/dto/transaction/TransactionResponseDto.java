@@ -15,5 +15,4 @@ public record TransactionResponseDto(
         String description,           // Optional (can be null or blank)
         @NotNull LocalDate date
 ) {
-    public LocalDate getDate() {return date;}
 }

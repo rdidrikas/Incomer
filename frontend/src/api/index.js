@@ -20,8 +20,8 @@ export async function register(payload) {
 
 // Transactions
 
-export async function getTransactions(userId) {
-    const response = await api.get('/transaction/getTransactions', { params: { userId } });
+export async function getTransactions() {
+    const response = await api.get('/transaction/getTransactions');
     return response.data;
 }
 
@@ -35,13 +35,13 @@ export async function deleteTransaction(id) {
     return response.data;
 }
 
-// formData holds the CSV file and userId
+// formData holds the CSV file
 export async function previewCsv(formData) {
     const response = await api.post('/transaction/previewCsv', formData, multipart);
     return response.data;
 }
 
-// formData holds the CSV file and userId
+// formData holds the CSV file
 export async function uploadCsv(formData) {
     const response = await api.post('/transaction/uploadCsv', formData, multipart);
     return response.data;

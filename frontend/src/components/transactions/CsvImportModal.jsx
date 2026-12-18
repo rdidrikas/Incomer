@@ -14,8 +14,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
 
     const [ruleMappings, setRuleMappings] = useState({});
 
-    const userId = localStorage.getItem('userId');
-
     if (!isOpen) return null;
 
     const handleFileChange = (selectedFile) => {
@@ -38,7 +36,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
 
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('userId', userId);
 
         try {
             const parsedDtos = await previewCsv(formData);
@@ -97,7 +94,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
             const rulesPayload = Object.values(ruleMappings)
                 .filter(rule => rule.category && rule.category !== 'NONE')
                 .map(rule => ({
-                    userId: Number(userId),
                     keyword: rule.keyword.trim(),
                     category: rule.category,
                     type: rule.type // FIXED: Include type in backend payload
@@ -120,7 +116,6 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
     const executeFullImport = async () => {
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('userId', userId);
 
         const result = await uploadCsv(formData);
 

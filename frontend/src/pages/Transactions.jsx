@@ -6,20 +6,19 @@ import {formatCurrency} from "../utils/formatCurrency.js";
 const Transactions = () => {
     const [transactions, setTransactions] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
-    const userId = localStorage.getItem('userId');
 
     useEffect(() => {
         const fetchAllTransactions = async () => {
             try {
                 // Assuming you create a new endpoint or reuse the existing one without date filters
-                const data = await getTransactions(userId);
+                const data = await getTransactions();
                 setTransactions(data);
             } catch (error) {
                 console.error('Failed to fetch transactions:', error);
             }
         };
-        if (userId) fetchAllTransactions();
-    }, [userId]);
+        fetchAllTransactions();
+    }, []);
 
     const filteredTransactions = transactions.filter(t =>
         t.category.toLowerCase().includes(searchTerm.toLowerCase()) ||

@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {useNavigate} from 'react-router';
 import {Eye, EyeOff, Mail, Lock, User, ArrowRight} from 'lucide-react';
-import axios from 'axios';
+import {login, register} from '../api';
 
 const InputField = ({icon: Icon, ...props}) => (
     <div className="relative mb-4">
@@ -39,7 +39,6 @@ const AuthPage = () => {
     // Handle form submission (placeholder for now)
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const endpoint = isLoginView ? '/api/user/login' : '/api/user/register';
         // Send name only during registration
         const payload = isLoginView
             ? {
@@ -52,10 +51,10 @@ const AuthPage = () => {
                 password: formData.password,
             };
         try {
-            const response = await axios.post(endpoint, payload);
+            const user = isLoginView ? await login(payload) : await register(payload);
             alert(`${isLoginView ? 'Logging in' : 'Registering'} with ${formData.email}`);
             localStorage.setItem('isLoggedIn', 'true');
-            localStorage.setItem('userId', response.data.accountId);
+            localStorage.setItem('userId', user.accountId);
             navigate(`/`);
         } catch (error) {
             const serverError = error.response?.data;

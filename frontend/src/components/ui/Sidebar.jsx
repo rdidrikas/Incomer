@@ -9,21 +9,22 @@ import {
     LogOut
 } from 'lucide-react';
 
+// Map each item to its corresponding route in App.jsx. The header also takes the page title from here.
+export const menuItems = [
+    { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+    { name: 'Transactions', path: '/transactions', icon: ArrowRightLeft },
+    { name: 'Budgets', path: '/budgets', icon: Wallet },
+    { name: 'Settings', path: '/settings', icon: Settings } // Assuming you add this route later
+];
+
 const Sidebar = ({ isOpen }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const { logout } = useAuth();
 
-    // Map each item to its corresponding route in App.jsx
-    const menuItems = [
-        { name: 'Dashboard', path: '/', icon: LayoutDashboard },
-        { name: 'Transactions', path: '/transactions', icon: ArrowRightLeft },
-        { name: 'Budgets', path: '/budgets', icon: Wallet },
-        { name: 'Settings', path: '/settings', icon: Settings } // Assuming you add this route later
-    ];
-
     return (
-        <aside className={`${isOpen ? 'w-64' : 'w-0'} transition-all duration-300 bg-slate-900 text-white hidden md:flex flex-col`}>
+        // invisible keeps the buttons of a closed sidebar out of the Tab order
+        <aside className={`${isOpen ? 'w-64' : 'w-0 invisible'} overflow-hidden transition-all duration-300 bg-slate-900 text-white hidden md:flex flex-col`}>
             <div className="p-6 flex items-center gap-3">
                 <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center font-bold">ET</div>
                 <span className="text-xl font-bold tracking-tight">ExpenseTracker</span>

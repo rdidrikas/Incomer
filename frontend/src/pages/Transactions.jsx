@@ -36,7 +36,7 @@ const Transactions = () => {
     };
 
     return (
-        <div className="p-8 h-full flex flex-col bg-slate-50">
+        <div className="p-8 h-full overflow-y-auto bg-slate-50">
             <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold text-slate-800">All Transactions</h2>
                 <div className="relative">
@@ -51,7 +51,7 @@ const Transactions = () => {
                 </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex-1">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                     <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
                     <tr>

@@ -180,7 +180,7 @@ const CsvImportModal = ({ isOpen, onClose, onImportSuccess }) => {
                                 >
                                     <Upload size={24} className="text-blue-600 mb-2 group-hover:scale-110 transition-transform" />
                                     <p className="font-semibold text-slate-700 text-sm mb-1">Click to select CSV file</p>
-                                    <p className="text-xs text-slate-400">Accepts SEB / Swedbank bank exports</p>
+                                    <p className="text-xs text-slate-400">Accepts SEB bank exports</p>
                                     <input
                                         type="file"
                                         ref={fileInputRef}

@@ -3,6 +3,7 @@ import Home from './pages/Home';
 import Budgets from './pages/Budgets'; 
 import Transactions from './pages/Transactions';
 import AuthPage from './pages/AuthPage';
+import Layout from './components/ui/Layout';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 
 // Shows the page only to a logged-in user, as the backend reports it
@@ -30,9 +31,11 @@ function App() {
 
         {/* Grouped Protected Routes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/budgets" element={<Budgets />} />
-          <Route path="/transactions" element={<Transactions />} />
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/budgets" element={<Budgets />} />
+            <Route path="/transactions" element={<Transactions />} />
+          </Route>
         </Route>
 
         {/* Catch-all */}

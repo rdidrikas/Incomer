@@ -1,7 +1,5 @@
 import React, {useState, useEffect, useMemo} from 'react';
 import { getTransactions, addTransaction } from '../api';
-import Sidebar from '../components/ui/Sidebar';
-import Header from '../components/ui/Header';
 import { formatCurrency } from '../utils/formatCurrency';
 import DateNavigator from '../components/budget_views/DateNavigator';
 import StatCard from '../components/budget_views/StatCard';
@@ -16,8 +14,6 @@ const Home = () => {
     // State
     const [currentDate, setCurrentDate] = useState(new Date());
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-    const [activeTab, setActiveTab] = useState('Dashboard');
     const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
 
@@ -122,69 +118,57 @@ const Home = () => {
     };
     if (loading) {
         return (
-            <div className="flex h-screen items-center justify-center bg-slate-50 text-slate-500 font-medium">
+            <div className="flex h-full items-center justify-center bg-slate-50 text-slate-500 font-medium">
                 Loading financial data...
             </div>
         );
     }
 
     return (
-        <div className="flex h-screen bg-slate-50 font-sans text-slate-800 overflow-hidden">
+        <>
+            <div className="h-full overflow-y-auto p-4 md:p-8">
+                <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-6">
+                    <DateNavigator
+                        date={currentDate}
+                        onMonthChange={handleMonthChange}
+                        onAddClick={() => setIsModalOpen(true)}
+                    />
 
-            <Sidebar
-                isOpen={isSidebarOpen}
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-            />
+                    {/* 5. CSV Import Button */}
+                    <button
+                        onClick={() => setIsCsvModalOpen(true)}
+                        className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-medium px-4 py-2.5 rounded-xl shadow-sm transition-all"
+                    >
+                        <Upload size={18} />
+                        <span>Import CSV</span>
+                    </button>
+                </div>
 
-            <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
-                <Header onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)}/>
-
-                <div className="flex-1 overflow-y-auto p-4 md:p-8">
-
-                    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-6">
-                        <DateNavigator
-                            date={currentDate}
-                            onMonthChange={handleMonthChange}
-                            onAddClick={() => setIsModalOpen(true)}
-                        />
-
-                        {/* 5. CSV Import Button */}
-                        <button
-                            onClick={() => setIsCsvModalOpen(true)}
-                            className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-medium px-4 py-2.5 rounded-xl shadow-sm transition-all"
-                        >
-                            <Upload size={18} />
-                            <span>Import CSV</span>
-                        </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                        <StatCard title="Total Income" amount={totalIncome} type="income" icon={TrendingUp}/>
-                        <StatCard title="Total Expenses" amount={totalExpense} type="expense" icon={TrendingDown}/>
-                        <div
-                            className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-center">
-                            <p className="text-slate-500 text-sm font-medium mb-1">Net Balance</p>
-                            <h3 className={`text-2xl font-bold ${totalIncome - totalExpense >= 0 ? 'text-slate-800' : 'text-rose-600'}`}>
-                                {formatCurrency(totalIncome - totalExpense)}
-                            </h3>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <PieChartOverview
-                            total={total}
-                            totalIncome={formatCurrency(totalIncome)}
-                            totalExpense={formatCurrency(totalExpense)}
-                            incomePercentage={incomePercentage}
-                            expensePercentage={expensePercentage}
-                            balance={formatCurrency(totalIncome - totalExpense)}
-                        />
-                        <TransactionList transactions={currentMonthTransactions}/>
-                        <CategoryBreakdown spending={spendingByCategory} totalExpense={totalExpense}/>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <StatCard title="Total Income" amount={totalIncome} type="income" icon={TrendingUp}/>
+                    <StatCard title="Total Expenses" amount={totalExpense} type="expense" icon={TrendingDown}/>
+                    <div
+                        className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col justify-center">
+                        <p className="text-slate-500 text-sm font-medium mb-1">Net Balance</p>
+                        <h3 className={`text-2xl font-bold ${totalIncome - totalExpense >= 0 ? 'text-slate-800' : 'text-rose-600'}`}>
+                            {formatCurrency(totalIncome - totalExpense)}
+                        </h3>
                     </div>
                 </div>
-            </main>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <PieChartOverview
+                        total={total}
+                        totalIncome={formatCurrency(totalIncome)}
+                        totalExpense={formatCurrency(totalExpense)}
+                        incomePercentage={incomePercentage}
+                        expensePercentage={expensePercentage}
+                        balance={formatCurrency(totalIncome - totalExpense)}
+                    />
+                    <TransactionList transactions={currentMonthTransactions}/>
+                    <CategoryBreakdown spending={spendingByCategory} totalExpense={totalExpense}/>
+                </div>
+            </div>
 
             <TransactionModal
                 isOpen={isModalOpen}
@@ -197,7 +181,7 @@ const Home = () => {
                 onClose={() => setIsCsvModalOpen(false)}
                 onImportSuccess={fetchTransactions}
             />
-        </div>
+        </>
     );
 };
 

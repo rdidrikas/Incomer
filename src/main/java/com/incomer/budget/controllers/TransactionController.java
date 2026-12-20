@@ -1,8 +1,6 @@
 package com.incomer.budget.controllers;
 
-import com.incomer.budget.dto.transaction.CsvTransactionDto;
 import com.incomer.budget.dto.transaction.TransactionResponseDto;
-import com.incomer.budget.exceptions.AppException;
 import com.incomer.budget.services.transaction.TransactionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,8 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -62,12 +58,8 @@ public class TransactionController {
             return ResponseEntity.badRequest().body(Map.of("message", "File is empty"));
         }
 
-        try {
-            transactionService.processCsv(file, userId, false);
-            return ResponseEntity.ok(Map.of("message", "File processed successfully"));
-        } catch (IllegalArgumentException | DateTimeParseException | UncheckedIOException e) {
-            throw unreadableCsv();
-        }
+        transactionService.importCsv(file, userId);
+        return ResponseEntity.ok(Map.of("message", "File processed successfully"));
     }
 
     @PostMapping("/previewCsv")
@@ -79,22 +71,7 @@ public class TransactionController {
             return ResponseEntity.badRequest().body(Map.of("message", "File is empty"));
         }
 
-        try {
-            List<CsvTransactionDto> transactions = transactionService.processCsv(file, userId, true);
-            return ResponseEntity.ok(transactions);
-        } catch (IllegalArgumentException | DateTimeParseException | UncheckedIOException e) {
-            throw unreadableCsv();
-        }
-    }
-
-    // What Commons CSV and the date and number parsers throw for a file in another format.
-    // Their messages quote cells from the file, so they are not passed on.
-    private AppException unreadableCsv() {
-        return new AppException(
-                "Could not read the CSV file. Upload a SEB bank statement export without changes.",
-                HttpStatus.BAD_REQUEST,
-                4005
-        );
+        return ResponseEntity.ok(transactionService.previewCsv(file, userId));
     }
 
 }

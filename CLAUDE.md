@@ -32,7 +32,7 @@ Run from the repo root unless noted.
 Backend, under `src/main/java/com/incomer/budget/`:
 
 - `controllers/`: REST endpoints under `/api/user`, `/api/transaction`, `/api/categories`
-- `services/<area>/`: each service is an interface plus an `Impl` class (user, transaction, category). CSV import lives in `services/transaction/ImportService`.
+- `services/<area>/`: each service is an interface plus an `Impl` class (user, transaction, category). For CSV import, `services/transaction/BankStatementParser` reads the file (`SebStatementParser` is the only implementation), `CategorizationService` matches the category rules, and `TransactionService` previews or saves the result.
 - `repositories/`: Spring Data JPA interfaces
 - `models/`: JPA entities. `Transaction` holds both income and expenses in the `transactions` table, told apart by `TransactionType`.
 - `enums/`: `TransactionType` and the fixed income and expense category lists

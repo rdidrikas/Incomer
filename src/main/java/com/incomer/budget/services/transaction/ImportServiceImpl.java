@@ -17,7 +17,6 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import org.apache.commons.csv.CSVFormat;
@@ -86,7 +85,7 @@ public class ImportServiceImpl implements ImportService {
                             : (merchant != null ? merchant : "Imported Transaction");
 
                     String effectiveMerchant = (merchant != null && !merchant.isBlank()) ? merchant : displayDescription;
-                    Optional<CategoryRule> matchingRule = findMatchingRule(userRules, effectiveMerchant, type);
+                    Optional<CategoryRule> matchingRule = categorizationService.findMatchingRule(userRules, effectiveMerchant, type);
                     String defaultCategory = type == TransactionType.EXPENSE ? ExpenseCategories.MISCELLANEOUS.name() : IncomeCategories.OTHER.name();
                     String rawCategory = matchingRule.map(CategoryRule::getCategory).orElse(defaultCategory);
                     boolean isUncategorized = matchingRule.isEmpty();
@@ -98,14 +97,5 @@ public class ImportServiceImpl implements ImportService {
             }
         }
         return transactions;
-    }
-
-    // The longest matching keyword wins because it is the most specific, then the newest rule
-    private Optional<CategoryRule> findMatchingRule(List<CategoryRule> rules, String targetText, TransactionType type) {
-        return rules.stream()
-                .filter(rule -> rule.getType() == type)
-                .filter(rule -> rule.getCompiledPattern() != null && rule.getCompiledPattern().matcher(targetText).find())
-                .max(Comparator.comparingInt((CategoryRule rule) -> rule.getKeyword().length())
-                        .thenComparing(CategoryRule::getId));
     }
 }

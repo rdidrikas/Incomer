@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AlertCircle } from 'lucide-react';
+import { formatCurrency } from '../utils/formatCurrency';
 
 const Budgets = () => {
     // In a real app, fetch budgets and current month transactions from your Spring backend
@@ -44,8 +45,8 @@ const Budgets = () => {
                             </div>
 
                             <div className="flex justify-between items-end mb-2">
-                                <span className="text-2xl font-bold text-slate-800">${budget.spent}</span>
-                                <span className="text-sm text-slate-500 font-medium">of ${budget.limit}</span>
+                                <span className="text-2xl font-bold text-slate-800">{formatCurrency(budget.spent)}</span>
+                                <span className="text-sm text-slate-500 font-medium">of {formatCurrency(budget.limit)}</span>
                             </div>
 
                             {/* Progress Bar Track */}
@@ -59,8 +60,8 @@ const Budgets = () => {
 
                             <p className={`text-sm mt-3 font-medium ${isOver ? 'text-rose-600' : 'text-slate-500'}`}>
                                 {isOver
-                                    ? `Over budget by $${(budget.spent - budget.limit).toFixed(2)}`
-                                    : `$${(budget.limit - budget.spent).toFixed(2)} remaining`}
+                                    ? `Over budget by ${formatCurrency(budget.spent - budget.limit)}`
+                                    : `${formatCurrency(budget.limit - budget.spent)} remaining`}
                             </p>
                         </div>
                     );

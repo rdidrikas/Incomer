@@ -6,13 +6,18 @@ import com.incomer.budget.models.CategoryRuleDto;
 import com.incomer.budget.repositories.transactions.CategoryRuleRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -102,6 +107,57 @@ class CategorizationServiceImplTest {
         } finally {
             Locale.setDefault(serverLocale);
         }
+    }
+
+    @ParameterizedTest
+    @EnumSource(TransactionType.class)
+    void matchesARuleRegardlessOfTextCase(TransactionType type) {
+        CategoryRule rule = rule(1L, "šakotis", type);
+
+        assertThat(match("Šakotis Vilnius", type, rule)).contains(rule);
+    }
+
+    @Test
+    void matchesOnlyRulesForTheTransactionType() {
+        CategoryRule expense = rule(1L, "PAVYZDYS", TransactionType.EXPENSE);
+        CategoryRule income = rule(2L, "PAVYZDYS", TransactionType.INCOME);
+
+        assertThat(match("Pavyzdys", TransactionType.EXPENSE, expense, income)).contains(expense);
+        assertThat(match("Pavyzdys", TransactionType.INCOME, expense, income)).contains(income);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"EXPENSE, INCOME", "INCOME, EXPENSE"})
+    void matchesNothingForPartOfAWordOrTheOtherType(TransactionType type, TransactionType otherType) {
+        assertThat(match("Viking", type, rule(1L, "IKI", type), rule(2L, "VIKING", otherType))).isEmpty();
+    }
+
+    @Test
+    void prefersTheLongestMatchingKeyword() {
+        CategoryRule specific = rule(1L, "PAVYZDYS KAVINĖ", TransactionType.EXPENSE);
+        CategoryRule general = rule(2L, "PAVYZDYS", TransactionType.EXPENSE);
+
+        assertThat(match("Pavyzdys kavinė", TransactionType.EXPENSE, general, specific)).contains(specific);
+        assertThat(match("Pavyzdys kavinė", TransactionType.EXPENSE, specific, general)).contains(specific);
+    }
+
+    @Test
+    void prefersTheNewestRuleWhenKeywordsAreEquallyLong() {
+        CategoryRule older = rule(1L, "PAVYZDYS", TransactionType.EXPENSE);
+        CategoryRule newer = rule(2L, "PAVYZDYS", TransactionType.EXPENSE);
+
+        assertThat(match("Pavyzdys", TransactionType.EXPENSE, older, newer)).contains(newer);
+        assertThat(match("Pavyzdys", TransactionType.EXPENSE, newer, older)).contains(newer);
+    }
+
+    private Optional<CategoryRule> match(String merchant, TransactionType type, CategoryRule... rules) {
+        return categorizationService.findMatchingRule(List.of(rules), merchant, type);
+    }
+
+    private CategoryRule rule(Long id, String keyword, TransactionType type) {
+        CategoryRule rule = new CategoryRule(USER_ID, keyword, "ANY", type);
+        ReflectionTestUtils.setField(rule, "id", id);
+        return rule;
     }
 
     private void storedRules(String searchedKeyword, CategoryRule... rules) {

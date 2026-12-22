@@ -11,5 +11,6 @@ public interface TransactionService {
     TransactionResponseDto addTransaction(Long userId, TransactionResponseDto transactionResponseDto);
     void deleteTransaction(Long userId, Long transactionId);
     List<TransactionResponseDto> getAllTransactionsByUserId(Long userId);
-    List<CsvTransactionDto> processCsv(MultipartFile file, Long userId, boolean autoUpdateRules) throws IOException;
+    List<CsvTransactionDto> previewCsv(MultipartFile file, Long userId) throws IOException;
+    void importCsv(MultipartFile file, Long userId) throws IOException;
 }

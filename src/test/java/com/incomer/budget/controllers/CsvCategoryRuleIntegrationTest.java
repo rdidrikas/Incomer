@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -28,6 +29,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -42,6 +44,21 @@ class CsvCategoryRuleIntegrationTest {
             Sąskaitos išrašas
             DATA;SUMA;MOKĖTOJO ARBA GAVĖJO PAVADINIMAS;MOKĖJIMO PASKIRTIS;DEBETAS/KREDITAS;
             2025-01-15;12,50;Šakotis;Testinis pirkinys;D;
+            """;
+
+    // Invented rows for every kind of cell the import handles. The dates go down, so the saved order is the file order
+    private static final String VARIED_CSV = """
+            "Sąskaitos išrašas";"2025-01-01 - 2025-01-31";
+            "DOK NR.";"DATA";"VALIUTA";"SUMA";"MOKĖTOJO ARBA GAVĖJO PAVADINIMAS";"MOKĖJIMO PASKIRTIS";"DEBETAS/KREDITAS";
+            1;2025-01-20;EUR;12,50;Pavyzdys Vilnius;Pirkinys kortele, kvitas 123;D;
+            2;2025-01-19;EUR;1200,00;Išgalvota įmonė;Atlyginimas;K;
+            3;2025-01-18;EUR;8,20;Nežinoma parduotuvė;;d;
+            4;2025-01-17;EUR;3;;Pavyzdys automatas, 45;D;
+            5;2025-01-16;EUR;0,99;;;D;
+
+            6;2025-01-15;EUR;5,05;"Taupyklė ""Centras""; filialas";"Grąžinimas; dalis, likutis";K;
+            7;2025-01-14;EUR;4,40;Pavyzdys kavinė;Pietūs;D;
+            8;2025-01-13;EUR;7,00; Erdvė ; ;K;
             """;
 
     @Autowired
@@ -131,6 +148,66 @@ class CsvCategoryRuleIntegrationTest {
     }
 
     @Test
+    void previewReturnsEveryKindOfRow() throws Exception {
+        saveRulesForVariedCsv();
+
+        sendCsv("/api/transaction/previewCsv", VARIED_CSV)
+                .andExpect(content().json("""
+                        [
+                          {"trDto": {"id": 0, "userId": 29001, "type": "expense", "amount": 12.50, "category": "GROCERIES",
+                                     "description": "Pirkinys kortele", "date": "2025-01-20"},
+                           "isUncategorized": false, "rawKeyword": "Pavyzdys Vilnius"},
+                          {"trDto": {"id": 0, "userId": 29001, "type": "income", "amount": 1200.00, "category": "OTHER",
+                                     "description": "Atlyginimas", "date": "2025-01-19"},
+                           "isUncategorized": true, "rawKeyword": "Išgalvota įmonė"},
+                          {"trDto": {"id": 0, "userId": 29001, "type": "expense", "amount": 8.20, "category": "MISCELLANEOUS",
+                                     "description": "Nežinoma parduotuvė", "date": "2025-01-18"},
+                           "isUncategorized": true, "rawKeyword": "Nežinoma parduotuvė"},
+                          {"trDto": {"id": 0, "userId": 29001, "type": "expense", "amount": 3, "category": "GROCERIES",
+                                     "description": "Pavyzdys automatas", "date": "2025-01-17"},
+                           "isUncategorized": false, "rawKeyword": "Pavyzdys automatas"},
+                          {"trDto": {"id": 0, "userId": 29001, "type": "expense", "amount": 0.99, "category": "MISCELLANEOUS",
+                                     "description": "", "date": "2025-01-16"},
+                           "isUncategorized": true, "rawKeyword": ""},
+                          {"trDto": {"id": 0, "userId": 29001, "type": "income", "amount": 5.05, "category": "OTHER",
+                                     "description": "Grąžinimas; dalis", "date": "2025-01-15"},
+                           "isUncategorized": false, "rawKeyword": "Taupyklė \\"Centras\\"; filialas"},
+                          {"trDto": {"id": 0, "userId": 29001, "type": "expense", "amount": 4.40, "category": "MISCELLANEOUS",
+                                     "description": "Pietūs", "date": "2025-01-14"},
+                           "isUncategorized": false, "rawKeyword": "Pavyzdys kavinė"},
+                          {"trDto": {"id": 0, "userId": 29001, "type": "income", "amount": 7.00, "category": "OTHER",
+                                     "description": " Erdvė ", "date": "2025-01-13"},
+                           "isUncategorized": true, "rawKeyword": " Erdvė "}
+                        ]
+                        """, JsonCompareMode.STRICT));
+
+        assertThat(transactionRepository.findByUserIdOrderByDateDescIdAsc(USER_ID)).isEmpty();
+    }
+
+    @Test
+    void uploadSavesEveryKindOfRow() throws Exception {
+        saveRulesForVariedCsv();
+
+        sendCsv("/api/transaction/uploadCsv", VARIED_CSV)
+                .andExpect(content().json("""
+                        {"message": "File processed successfully"}
+                        """, JsonCompareMode.STRICT));
+
+        assertThat(transactionRepository.findByUserIdOrderByDateDescIdAsc(USER_ID))
+                .extracting(saved -> "%s %s %s %s [%s]".formatted(
+                        saved.getDate(), saved.getType(), saved.getAmount(), saved.getCategory(), saved.getDescription()))
+                .containsExactly(
+                        "2025-01-20 EXPENSE 12.50 GROCERIES [Pirkinys kortele]",
+                        "2025-01-19 INCOME 1200.00 OTHER [Atlyginimas]",
+                        "2025-01-18 EXPENSE 8.20 MISCELLANEOUS [Nežinoma parduotuvė]",
+                        "2025-01-17 EXPENSE 3.00 GROCERIES [Pavyzdys automatas]",
+                        "2025-01-16 EXPENSE 0.99 MISCELLANEOUS []",
+                        "2025-01-15 INCOME 5.05 OTHER [Grąžinimas; dalis]",
+                        "2025-01-14 EXPENSE 4.40 MISCELLANEOUS [Pietūs]",
+                        "2025-01-13 INCOME 7.00 OTHER [ Erdvė ]");
+    }
+
+    @Test
     void ruleTypeAndCategoryAreAcceptedInAnyLetterCase() throws Exception {
         saveRule("groceries", "Expense");
 
@@ -172,6 +249,13 @@ class CsvCategoryRuleIntegrationTest {
                 .andExpect(jsonPath("$.errorCode").value(errorCode));
 
         assertThat(ruleRepository.findByUserId(USER_ID)).isEmpty();
+    }
+
+    // Two of the rules save the default category, which still counts as categorized
+    private void saveRulesForVariedCsv() throws Exception {
+        saveRule("Pavyzdys", "GROCERIES", "EXPENSE");
+        saveRule("Pavyzdys kavinė", "MISCELLANEOUS", "EXPENSE");
+        saveRule("Taupyklė", "OTHER", "INCOME");
     }
 
     private void saveRule(String category, String type) throws Exception {

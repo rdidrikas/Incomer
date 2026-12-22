@@ -8,8 +8,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -56,5 +58,15 @@ public class CategorizationServiceImpl implements CategorizationService {
     @Override
     public List<CategoryRule> getAllRules(Long userId) {
         return ruleRepository.findByUserId(userId);
+    }
+
+    // The longest matching keyword wins because it is the most specific, then the newest rule
+    @Override
+    public Optional<CategoryRule> findMatchingRule(List<CategoryRule> rules, String merchant, TransactionType type) {
+        return rules.stream()
+                .filter(rule -> rule.getType() == type)
+                .filter(rule -> rule.getCompiledPattern() != null && rule.getCompiledPattern().matcher(merchant).find())
+                .max(Comparator.comparingInt((CategoryRule rule) -> rule.getKeyword().length())
+                        .thenComparing(CategoryRule::getId));
     }
 }

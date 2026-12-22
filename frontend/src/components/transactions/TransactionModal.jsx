@@ -77,7 +77,7 @@ const TransactionModal = ({ isOpen, onClose, onSubmit }) => {
                     <div>
                         <label className="block text-sm font-medium text-slate-700 mb-1">Amount</label>
                         <div className="relative">
-                            <span className="absolute left-3 top-2.5 text-slate-400">$</span>
+                            <span className="absolute left-3 top-2.5 text-slate-400">€</span>
                             <input
                                 type="number"
                                 step="0.01"

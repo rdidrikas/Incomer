@@ -46,7 +46,7 @@ public class UserController {
         UserModel user = userService.registerUser(
             registrationDto.name(), 
             registrationDto.password(),  
-            registrationDto.email().trim()
+            registrationDto.email()
         );
 
         Map<String, Object> response = new HashMap<>();

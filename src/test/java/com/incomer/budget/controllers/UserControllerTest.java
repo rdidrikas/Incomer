@@ -69,6 +69,15 @@ class UserControllerTest {
     }
 
     @Test
+    void loginIgnoresSpacesAroundTheEmail() throws Exception {
+        register(PASSWORD).andExpect(status().isCreated());
+
+        login("  " + EMAIL + " ", PASSWORD)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accountId").value(savedUser().getId()));
+    }
+
+    @Test
     void loginRejectsAWrongPassword() throws Exception {
         register(PASSWORD).andExpect(status().isCreated());
 

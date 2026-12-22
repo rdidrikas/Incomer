@@ -2,6 +2,7 @@ package com.incomer.budget.services.user;
 
 import com.incomer.budget.dto.user.UserLoginDto;
 import com.incomer.budget.exceptions.AppException;
+import com.incomer.budget.models.user.UserModel;
 import com.incomer.budget.repositories.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -74,5 +75,13 @@ class UserServiceImplTest {
         }
 
         verify(passwordEncoder, times(1)).encode(anyString());
+    }
+
+    @Test
+    void registrationTrimsTheEmailBeforeCheckingAndSavingIt() {
+        UserModel user = userService.registerUser("Ona", PASSWORD, "  " + EMAIL + " ");
+
+        verify(userRepository).existsByEmail(EMAIL);
+        assertThat(user.getEmail()).isEqualTo(EMAIL);
     }
 }

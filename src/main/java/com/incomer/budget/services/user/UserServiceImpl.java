@@ -31,14 +31,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserModel registerUser(String username, String password, String email) {
-        if(userRepository.existsByEmail(email)){
+        String trimmedEmail = email.trim();
+        if(userRepository.existsByEmail(trimmedEmail)){
             throw new AppException("User already exists with this email", HttpStatus.CONFLICT, 1006);
         }
         if(password.length() < 6) throw new AppException("Password must be at least 6 characters long", HttpStatus.BAD_REQUEST, 1007);
         if(isTooLong(password)) {
             throw new AppException("Password must be at most 72 bytes long. Letters such as ą or ž count as two bytes", HttpStatus.BAD_REQUEST, 1009);
         }
-        UserModel user = new UserModel(username, passwordEncoder.encode(password), email);
+        UserModel user = new UserModel(username, passwordEncoder.encode(password), trimmedEmail);
         userRepository.save(user);
         return user;
     }
@@ -46,7 +47,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserModel loginUser(UserLoginDto loginDto) {
         // An unknown email and a wrong password get the same response, so login does not reveal which emails have an account
-        Optional<UserModel> user = userRepository.findByEmail(loginDto.email());
+        Optional<UserModel> user = userRepository.findByEmail(loginDto.email().trim());
         String hash = user.map(UserModel::getPassword).orElse(dummyPasswordHash);
         // matches() ignores everything after 72 bytes, so a longer password has to be rejected here.
         // The unknown email check comes after matches(), so that the slow BCrypt check runs for it too.

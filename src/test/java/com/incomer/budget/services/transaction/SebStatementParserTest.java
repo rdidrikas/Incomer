@@ -53,6 +53,12 @@ class SebStatementParserTest {
             "''|Banko mokestis, sausis|Banko mokestis|Banko mokestis",
             "  |Banko mokestis|Banko mokestis|Banko mokestis",
             "''|''|''|''",
+            // Nothing before the first comma counts as an empty purpose
+            "Šakotis|,|Šakotis|Šakotis",
+            "Šakotis|,,,|Šakotis|Šakotis",
+            "Šakotis| , |Šakotis|Šakotis",
+            "Šakotis|, kvitas 123|Šakotis|Šakotis",
+            "''|,|''|''",
             // Only the purpose is trimmed
             " Šakotis |''| Šakotis | Šakotis ",
     })

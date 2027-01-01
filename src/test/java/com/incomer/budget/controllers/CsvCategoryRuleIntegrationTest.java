@@ -59,6 +59,7 @@ class CsvCategoryRuleIntegrationTest {
             6;2025-01-15;EUR;5,05;"Taupyklė ""Centras""; filialas";"Grąžinimas; dalis, likutis";K;
             7;2025-01-14;EUR;4,40;Pavyzdys kavinė;Pietūs;D;
             8;2025-01-13;EUR;7,00; Erdvė ; ;K;
+            9;2025-01-12;EUR;6,30;Išgalvotas kioskas;,;D;
             """;
 
     @Autowired
@@ -177,7 +178,10 @@ class CsvCategoryRuleIntegrationTest {
                            "isUncategorized": false, "rawKeyword": "Pavyzdys kavinė"},
                           {"trDto": {"id": 0, "userId": 29001, "type": "income", "amount": 7.00, "category": "OTHER",
                                      "description": " Erdvė ", "date": "2025-01-13"},
-                           "isUncategorized": true, "rawKeyword": " Erdvė "}
+                           "isUncategorized": true, "rawKeyword": " Erdvė "},
+                          {"trDto": {"id": 0, "userId": 29001, "type": "expense", "amount": 6.30, "category": "MISCELLANEOUS",
+                                     "description": "Išgalvotas kioskas", "date": "2025-01-12"},
+                           "isUncategorized": true, "rawKeyword": "Išgalvotas kioskas"}
                         ]
                         """, JsonCompareMode.STRICT));
 
@@ -204,7 +208,8 @@ class CsvCategoryRuleIntegrationTest {
                         "2025-01-16 EXPENSE 0.99 MISCELLANEOUS []",
                         "2025-01-15 INCOME 5.05 OTHER [Grąžinimas; dalis]",
                         "2025-01-14 EXPENSE 4.40 MISCELLANEOUS [Pietūs]",
-                        "2025-01-13 INCOME 7.00 OTHER [ Erdvė ]");
+                        "2025-01-13 INCOME 7.00 OTHER [ Erdvė ]",
+                        "2025-01-12 EXPENSE 6.30 MISCELLANEOUS [Išgalvotas kioskas]");
     }
 
     @Test

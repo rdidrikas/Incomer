@@ -81,8 +81,11 @@ public class SebStatementParser implements BankStatementParser {
         String payee = record.get("MOKĖTOJO ARBA GAVĖJO PAVADINIMAS");
         String purpose = record.get("MOKĖJIMO PASKIRTIS");
 
+        // The -1 keeps empty parts, so a purpose of only commas still has a first part
+        String purposeStart = purpose.split(",", -1)[0].trim();
+
         // When one of the two is empty, the other is used for both
-        String description = purpose.isBlank() ? payee : purpose.split(",")[0].trim();
+        String description = purposeStart.isBlank() ? payee : purposeStart;
         String merchant = payee.isBlank() ? description : payee;
 
         return new BankStatementRow(date, amount, type, merchant, description);
